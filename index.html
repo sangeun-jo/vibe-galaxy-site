@@ -37,6 +37,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .src .dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 8px var(--good);animation:pulse 2s infinite}
 .src .dot.off{background:var(--bad);box-shadow:0 0 8px var(--bad);animation:none}
 .src button{border:0;background:none;color:var(--acc);font-size:11px;padding:0}
+.lang{border:1px solid var(--line);padding:7px 12px;border-radius:12px;font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.04em}
+.lang:hover{color:var(--text);border-color:var(--line2)}
 @keyframes pulse{50%{opacity:.35}}
 
 .tick{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:13px;overflow:hidden;max-width:760px;cursor:pointer;border-radius:12px}
@@ -151,46 +153,47 @@ button{font:inherit;color:inherit;cursor:pointer}
 </style>
 </head>
 <body>
-<canvas id="galaxy" aria-label="앱 은하: 앱 1개가 별 1개"></canvas>
+<canvas id="galaxy" data-i18n-aria="galaxyAria"></canvas>
 
 <header class="top">
  <div class="bar">
-  <div class="brand"><div class="logo">✦</div><div><h1>VIBE GALAXY</h1><p>만들기 전에 물어보는 앱 시장 지도</p></div></div>
+  <div class="brand"><div class="logo">✦</div><div><h1>VIBE GALAXY</h1><p data-i18n="tagline"></p></div></div>
   <nav class="tabs glass" role="tablist">
-   <button role="tab" data-v="galaxy" aria-selected="true">🌌 은하</button>
-   <button role="tab" data-v="bubble" aria-selected="false">◉ 시장 지도</button>
-   <button role="tab" data-v="trend" aria-selected="false">🔥 급상승</button>
+   <button role="tab" data-v="galaxy" aria-selected="true" data-i18n="tabGalaxy"></button>
+   <button role="tab" data-v="bubble" aria-selected="false" data-i18n="tabBubble"></button>
+   <button role="tab" data-v="trend" aria-selected="false" data-i18n="tabTrend"></button>
   </nav>
-  <div class="src glass" id="src"><i class="dot" id="srcDot"></i><span id="srcTxt">연결 중…</span><button id="refresh" title="데이터 다시 받기">↻</button></div>
+  <div class="src glass" id="src"><i class="dot" id="srcDot"></i><span id="srcTxt"></span><button id="refresh" data-i18n-title="refreshTitle">↻</button></div>
+  <button class="lang glass" id="langBtn" type="button"></button>
  </div>
- <div class="tick glass" id="tick" title="누르면 앱 정보"><b id="tkb">LIVE</b><span id="tk">Show HN 신규 출시 신호 수신 대기…</span><small>오늘 +<span id="lc">–</span></small></div>
+ <div class="tick glass" id="tick" data-i18n-title="tickTitle"><b id="tkb">LIVE</b><span id="tk" data-i18n="tkWait"></span><small id="tkc"><span data-i18n="today"></span> +<span id="lc">–</span></small></div>
 </header>
 
 <section class="view glass" id="v-bubble" role="tabpanel">
- <div class="vh"><div><h2>시장 지도 · 분야별 버블차트</h2><p>가로 = 점유율 증감(최근 90일 vs 이전 90일) · 세로 = 6개월 출시 수(로그) · 크기 = 반응(포인트+댓글)</p></div>
-  <div class="legend">점유율 감소<i id="lgBar"></i>증가</div></div>
+ <div class="vh"><div><h2 data-i18n="bubbleH"></h2><p data-i18n="bubbleP"></p></div>
+  <div class="legend"><span data-i18n="shareDown"></span><i id="lgBar"></i><span data-i18n="shareUp"></span></div></div>
  <div id="bubbleWrap"><canvas id="bubble"></canvas></div>
 </section>
 
 <section class="view glass" id="v-trend" role="tabpanel">
- <div class="vh"><div><h2>지금 뜨는 앱 TOP 10</h2><p>최근 14일 Show HN · 트렌딩 점수 = 반응 ÷ 경과시간 · 누르면 은하에서 해당 별로 이동</p></div></div>
+ <div class="vh"><div><h2 data-i18n="trendH"></h2><p data-i18n="trendP"></p></div></div>
  <div class="trend"><ol id="trendList"></ol></div>
 </section>
 
 <aside class="panel glass" id="panel" aria-live="polite"></aside>
 
-<div class="hint" id="hint">드래그 회전 · 휠/핀치 확대 · 별 위에 올리면 이름, 누르면 상세</div>
-<div class="glegend glass legend">점유율 감소<i id="lgBar2"></i>증가</div>
+<div class="hint" id="hint" data-i18n="hint"></div>
+<div class="glegend glass legend"><span data-i18n="shareDown"></span><i id="lgBar2"></i><span data-i18n="shareUp"></span></div>
 
 <form class="search glass" id="sf" autocomplete="off">
- <input id="q" placeholder="만들고 싶은 앱을 한두 문장으로 (예: 커플이 같이 쓰는 가계부)" enterkeyhint="search" aria-label="아이디어 입력">
- <button id="go" disabled>★ 진단</button>
+ <input id="q" data-i18n-ph="placeholder" data-i18n-aria="ideaAria" enterkeyhint="search">
+ <button id="go" disabled data-i18n="go"></button>
 </form>
 
 <div id="tip"></div><div id="toast"></div>
 
-<div id="loader"><div class="ld"><div class="orb"></div><h2>VIBE GALAXY</h2><p id="ldTxt">Show HN에서 최근 6개월 출시 앱을 불러오는 중…</p>
- <div class="prog"><i id="ldBar"></i></div><div class="err" id="ldErr"></div><button class="btn pri" id="ldRetry">다시 시도</button></div></div>
+<div id="loader"><div class="ld"><div class="orb"></div><h2>VIBE GALAXY</h2><p id="ldTxt" data-i18n="loading"></p>
+ <div class="prog"><i id="ldBar"></i></div><div class="err" id="ldErr"></div><button class="btn pri" id="ldRetry" data-i18n="retry"></button></div></div>
 
 <script>
 "use strict";
@@ -198,23 +201,71 @@ button{font:inherit;color:inherit;cursor:pointer}
 const API="https://hn.algolia.com/api/v1/search_by_date";
 const DAY=86400,WIN_DAYS=30,NWIN=6,MINPTS=5,CACHE_KEY="vg-data-v2",TTL=6*3600e3,POLL_MS=60e3;
 
+/* ════════════ 언어 (한국어 / English) ════════════ */
+const I18N={
+ko:{galaxyAria:"앱 은하: 앱 1개가 별 1개",tagline:"만들기 전에 물어보는 앱 시장 지도",tabGalaxy:"🌌 은하",tabBubble:"◉ 시장 지도",tabTrend:"🔥 급상승",refreshTitle:"데이터 다시 받기",tickTitle:"누르면 앱 정보",tkWait:"Show HN 신규 출시 신호 수신 대기…",today:"오늘",
+ bubbleH:"시장 지도 · 분야별 버블차트",bubbleP:"가로 = 점유율 증감(최근 90일 vs 이전 90일) · 세로 = 6개월 출시 수(로그) · 크기 = 반응(포인트+댓글)",shareDown:"점유율 감소",shareUp:"증가",
+ trendH:"지금 뜨는 앱 TOP 10",trendP:"최근 14일 Show HN · 트렌딩 점수 = 반응 ÷ 경과시간 · 누르면 은하에서 해당 별로 이동",hint:"드래그 회전 · 휠/핀치 확대 · 별 위에 올리면 이름, 누르면 상세",
+ placeholder:"만들고 싶은 앱을 한두 문장으로 (예: 커플이 같이 쓰는 가계부)",ideaAria:"아이디어 입력",go:"★ 진단",loading:"Show HN에서 최근 6개월 출시 앱을 불러오는 중…",retry:"다시 시도",langBtn:"EN",langTitle:"Switch to English",
+ lead:"선두",sat:"포화",rise:"급부상",niche:"틈새",leadD:"출시 많고 점유율도 느는 중",satD:"출시 많지만 점유율 감소",riseD:"아직 적지만 빠르게 느는 중",nicheD:"출시 적고 관심도 정체",
+ close:"닫기",openApp:"앱 열기 ↗",hnThread:"HN 토론 ↗",points:"포인트",comments:"댓글",catKick:"분야",launches6:"6개월 출시",shareChg:"점유율 증감",reactSum:"반응 합계",last90:"최근 90일",prev90:"이전 90일",perApp:"앱당 반응",topReact:"반응 상위 앱",
+ vExists:"이미 있음",vExistsD:"거의 같은 앱이 여러 개 있어요. 차별화가 꼭 필요해요.",vSimilar:"비슷한 앱 있음",vSimilarD:"비슷하지만 다르게 만들 여지가 있어요.",vNew:"새로운 영역",vNewD:"수집 범위 안에선 가까운 앱이 적어요. 선점 가능성은 있지만 수요 검증이 필요해요.",
+ diagKick:"★ 중복 진단 결과",noKw:"입력에서 인식된 키워드가 없어요. 영어 단어를 섞거나(예: budget, habit) 더 구체적으로 적어 보세요.",topSim:"최고 유사도",simN:"유사 앱(20%↑)",closest:"가장 가까운 앱",noClose:"가까운 앱을 찾지 못했어요.",improve:"개선 방향",copyPrompt:"📋 AI 코딩 도구용 프롬프트 복사",toMap:"◉ 시장 지도에서 보기",copied:"프롬프트를 복사했어요",
+ axisX:"← 점유율 감소 · 증가 →",axisY:"6개월 출시 수 (로그)",yourIdea:"내 아이디어",pts:"점",noTrend:"최근 14일 데이터가 없어요.",justNow:"방금 출시",recent:"최근",
+ srcLoading:"불러오는 중…",srcLiveLoading:"Show HN 연결됨 · 수집 중…",srcLive:"Show HN 실데이터 · ",srcSnap:"Show HN 스냅샷 · ",srcDown:"라이브 연결 끊김 · 재시도 중"},
+en:{galaxyAria:"App galaxy: one star per app",tagline:"Check the market before you build",tabGalaxy:"🌌 Galaxy",tabBubble:"◉ Market map",tabTrend:"🔥 Trending",refreshTitle:"Reload data",tickTitle:"Click for app details",tkWait:"Waiting for new Show HN launches…",today:"Today",
+ bubbleH:"Market map by category",bubbleP:"X = share change (last 90 days vs prior 90) · Y = launches in 6 months (log) · Size = reactions (points + comments)",shareDown:"Share down",shareUp:"up",
+ trendH:"Top 10 trending apps",trendP:"Show HN, last 14 days · score = reactions ÷ age · click to fly to its star",hint:"Drag to rotate · scroll or pinch to zoom · hover a star for its name, click for details",
+ placeholder:"Describe the app you want to build (e.g. a shared budget app for couples)",ideaAria:"Your app idea",go:"★ Check",loading:"Loading the last 6 months of Show HN launches…",retry:"Try again",langBtn:"한국어",langTitle:"한국어로 보기",
+ lead:"Leading",sat:"Saturated",rise:"Rising",niche:"Niche",leadD:"Many launches and a growing share",satD:"Many launches but a shrinking share",riseD:"Few launches so far, growing fast",nicheD:"Few launches and flat interest",
+ close:"Close",openApp:"Open app ↗",hnThread:"HN thread ↗",points:"points",comments:"comments",catKick:"CATEGORY",launches6:"Launches (6 mo)",shareChg:"Share change",reactSum:"Total reactions",last90:"Last 90 days",prev90:"Prior 90 days",perApp:"Reactions per app",topReact:"Most-liked apps",
+ vExists:"Already exists",vExistsD:"Several near-identical apps exist. You need a clear differentiator.",vSimilar:"Similar apps exist",vSimilarD:"Close, but there is room to build it differently.",vNew:"Open territory",vNewD:"Few close apps in the collected data. You may get there first, but validate demand.",
+ diagKick:"★ OVERLAP CHECK",noKw:"No keywords recognized. Try more specific words (e.g. budget, habit tracker).",topSim:"Top similarity",simN:"Similar apps (20%+)",closest:"Closest apps",noClose:"No close apps found.",improve:"How to stand out",copyPrompt:"📋 Copy prompt for your AI coding tool",toMap:"◉ View on market map",copied:"Prompt copied",
+ axisX:"← share down · up →",axisY:"Launches in 6 months (log)",yourIdea:"Your idea",pts:"pts",noTrend:"No data for the last 14 days.",justNow:"just launched",recent:"RECENT",
+ srcLoading:"Loading…",srcLiveLoading:"Show HN connected · collecting…",srcLive:"Show HN live · ",srcSnap:"Show HN snapshot · ",srcDown:"Live feed lost · retrying"}};
+const TF={
+ ko:{n:n=>fmt(n)+"개",apps:n=>fmt(n)+"개 앱",collected:a=>a+" 수집",asOf:d=>d+" 기준",cmt:n=>"댓글 "+n,
+  ago:(v,u)=>v<0?"방금":v+({m:"분",h:"시간",d:"일"})[u]+" 전",prog:p=>"Show HN 최근 6개월 출시 앱 수집 중… "+p+"%",err:m=>"데이터를 불러오지 못했어요 ("+m+"). 네트워크를 확인해 주세요.",
+  note:(m,n)=>`Show HN 최근 6개월(▲${m}+) ${fmt(n)}개 앱 안에서의 키워드 유사도 결과예요. 개선 방향은 규칙 기반 제안이며, 특허·상표 침해 판단이 아니에요.`,
+  sCommon:c=>`가까운 앱들이 이미 <b>${c}</b>를 내세우고 있어요. 이 요소만으로는 차별화가 어려우니, 대상(예: 한국어 사용자·특정 직군)이나 상황을 더 좁혀 보세요.`,
+  sNoCommon:()=>"가까운 앱의 공통 요소가 뚜렷하지 않아요. 핵심 기능 1개에 집중해 빠르게 수요부터 확인해 보세요.",
+  sStar:(t,p,c)=>`가장 반응이 큰 <b>${t}</b>(▲${p}, 댓글 ${c})의 HN 댓글에서 사용자가 아쉬워한 점을 찾아 그 빈틈을 공략해 보세요.`,
+  sCrowded:(c,n,q)=>`<b>${c}</b> 영역은 6개월간 ${fmt(n)}개가 출시된 <b>${q}</b> 구간이에요. 기능 추가보다 경험(속도·디자인·자동 입력)으로 차별화하는 편이 유리해요.`,
+  sOpen:(c,n,q,g)=>`<b>${c}</b> 영역은 <b>${q}</b> 구간(${fmt(n)}개, 점유율 ${g})이라 경쟁이 비교적 덜해요. 초기 사용자 확보에 집중해 보세요.`,
+  sAlt:(c,n,g)=>`대안 영역: 같은 아이디어를 <b>${c}</b>(${fmt(n)}개, 점유율 ${g})과 결합하면 덜 붐비면서 성장 중인 쪽으로 옮길 수 있어요.`,
+  prompt:d=>`다음 아이디어로 앱을 만들려고 해.\n\n아이디어: ${d.q}\n\n[시장 진단 · Vibe Galaxy]\n- 판정: ${d.vt} (최고 유사도 ${d.sim}%, 유사 앱 ${d.around}개)\n- 분야: ${d.cat} — ${d.quad} 구간, 6개월 출시 ${d.n}개, 점유율 ${d.g}\n\n[가장 가까운 기존 앱]\n${d.apps}\n\n[차별화 방향]\n${d.sug}\n\n위 기존 앱과 겹치지 않도록 차별화 포인트를 핵심 기능으로 삼아, MVP 기능 목록과 화면 구성을 먼저 제안한 뒤 구현해 줘.`},
+ en:{n:n=>fmt(n),apps:n=>fmt(n)+" apps",collected:a=>"collected "+a,asOf:d=>"as of "+d,cmt:n=>n+" comments",
+  ago:(v,u)=>v<0?"just now":v+({m:"m",h:"h",d:"d"})[u]+" ago",prog:p=>"Collecting the last 6 months of Show HN launches… "+p+"%",err:m=>"Couldn't load the data ("+m+"). Check your connection and try again.",
+  note:(m,n)=>`Keyword similarity across ${fmt(n)} Show HN apps from the last 6 months (▲${m}+). Suggestions are rule-based. This is not a patent or trademark assessment.`,
+  sCommon:c=>`Nearby apps already lead with <b>${c}</b>. Those alone won't set you apart, so narrow the audience (a language, a profession or a specific situation).`,
+  sNoCommon:()=>"Nearby apps share no clear pattern. Focus on one core feature and validate demand quickly.",
+  sStar:(t,p,c)=>`Read the HN comments on <b>${t}</b> (▲${p}, ${c} comments), the most-liked close match, and build for what users said was missing.`,
+  sCrowded:(c,n,q)=>`<b>${c}</b> saw ${fmt(n)} launches in 6 months and sits in the <b>${q}</b> quadrant. Compete on experience (speed, design, automatic input) rather than more features.`,
+  sOpen:(c,n,q,g)=>`<b>${c}</b> is in the <b>${q}</b> quadrant (${fmt(n)} apps, share ${g}), so competition is lighter. Focus on winning early users.`,
+  sAlt:(c,n,g)=>`Alternative: combine the idea with <b>${c}</b> (${fmt(n)} apps, share ${g}), a less crowded area that is growing.`,
+  prompt:d=>`I want to build an app from this idea.\n\nIdea: ${d.q}\n\n[Market check · Vibe Galaxy]\n- Verdict: ${d.vt} (top similarity ${d.sim}%, ${d.around} similar apps)\n- Category: ${d.cat} — ${d.quad} quadrant, ${d.n} launches in 6 months, share ${d.g}\n\n[Closest existing apps]\n${d.apps}\n\n[How to stand out]\n${d.sug}\n\nMake the differentiators the core features so it doesn't overlap with the apps above. First propose an MVP feature list and screen layout, then build it.`}};
+let LANG=(()=>{try{const u=new URLSearchParams(location.search).get("lang");if(u==="en"||u==="ko")return u;const s=localStorage.getItem("vg-lang");if(s==="en"||s==="ko")return s}catch(e){}return /^ko\b/i.test(navigator.language||"")?"ko":"en"})();
+const t=k=>I18N[LANG][k]??I18N.ko[k]??k,tf=(k,...a)=>TF[LANG][k](...a);
+const LOC=()=>LANG==="ko"?"ko-KR":"en-US";
+const cn=i=>LANG==="en"?CATS[i].en:CATS[i].n;
+
 /* ════════════ 분류 체계 ════════════ */
 const CATS=[
-{id:"ai",n:"AI·에이전트",k:"ai llm llms agent agents agentic subagent subagents chatbot chatgpt gpt claude gemini openai anthropic mcp prompt prompts rag inference embedding embeddings ollama vllm llama qwen mistral copilot model models finetune fine-tuning transformer genai assistant tokens"},
-{id:"dev",n:"개발자 도구",k:"cli tui api sdk framework library compiler git github terminal shell ssh debugger kubernetes docker devops code coding codebase developer developers ide vscode neovim vim rust golang python javascript typescript wasm webassembly lsp linter parser runtime deploy deployment ci testing test tests frontend backend react npm package postgres sqlite database orm http server serverless homelab proxy browser extension"},
-{id:"prod",n:"생산성·노트",k:"note notes notebook todo task tasks calendar productivity focus habit habits email inbox writing markdown bookmark bookmarks pdf document documents docs wiki knowledge journal planner timer pomodoro clipboard shortcut launcher workflow automation meeting meetings resume dictation"},
-{id:"fin",n:"핀테크·가계부",k:"budget budgeting expense expenses finance financial invoice invoicing stock stocks trading crypto bitcoin tax taxes money payment payments accounting investing investment bank banking wallet subscription subscriptions pricing salary price prices"},
-{id:"edu",n:"학습·교육",k:"learn learning course courses quiz quizzes flashcard flashcards tutor tutorial education educational student students study math vocabulary language languages teach teaching kids school homework explainer"},
-{id:"media",n:"이미지·영상·음악",k:"image images video videos photo photos music audio sound design art font fonts svg animation 3d drawing paint camera podcast synth daw midi editor generator wallpaper icons voice speech tts"},
-{id:"game",n:"게임·놀이",k:"game games gaming puzzle puzzles chess play multiplayer wordle arcade roguelike rpg sudoku crossword trivia toy fun simulator"},
-{id:"health",n:"건강·운동",k:"health fitness workout workouts exercise diet sleep meditation medical doctor running calorie calories nutrition mental therapy wellness gym food recipe recipes meal"},
-{id:"social",n:"커뮤니티·소셜",k:"social community chat forum dating friends network messaging messenger feed newsletter reddit twitter bluesky mastodon discord slack comments group groups news reader rss hn hacker"},
-{id:"biz",n:"커머스·마케팅",k:"ecommerce e-commerce shop shopify store marketing seo sales crm startup startups saas ads advertising customer customers landing leads b2b founders hiring jobs job recruiting"},
-{id:"travel",n:"여행·지도",k:"travel map maps trip trips flight flights hotel city cities location gps restaurant restaurants places geo weather transit train"},
-{id:"data",n:"데이터·분석",k:"data dataset datasets analytics dashboard sql visualization chart charts spreadsheet csv search scraper scraping monitoring metrics logs observability query"},
-{id:"sec",n:"보안·프라이버시",k:"security privacy encryption encrypted password passwords auth authentication vulnerability vpn secure secrets malware firewall private self-hosted webauthn"},
-{id:"hw",n:"하드웨어·OS",k:"linux hardware raspberry arduino emulator os kernel robot robotics drone esp32 firmware macos windows ios android iphone mac embedded fpga chip"},
-{id:"etc",n:"기타",k:""}
+{id:"ai",en:"AI & Agents",n:"AI·에이전트",k:"ai llm llms agent agents agentic subagent subagents chatbot chatgpt gpt claude gemini openai anthropic mcp prompt prompts rag inference embedding embeddings ollama vllm llama qwen mistral copilot model models finetune fine-tuning transformer genai assistant tokens"},
+{id:"dev",en:"Developer Tools",n:"개발자 도구",k:"cli tui api sdk framework library compiler git github terminal shell ssh debugger kubernetes docker devops code coding codebase developer developers ide vscode neovim vim rust golang python javascript typescript wasm webassembly lsp linter parser runtime deploy deployment ci testing test tests frontend backend react npm package postgres sqlite database orm http server serverless homelab proxy browser extension"},
+{id:"prod",en:"Productivity & Notes",n:"생산성·노트",k:"note notes notebook todo task tasks calendar productivity focus habit habits email inbox writing markdown bookmark bookmarks pdf document documents docs wiki knowledge journal planner timer pomodoro clipboard shortcut launcher workflow automation meeting meetings resume dictation"},
+{id:"fin",en:"Fintech & Budgeting",n:"핀테크·가계부",k:"budget budgeting expense expenses finance financial invoice invoicing stock stocks trading crypto bitcoin tax taxes money payment payments accounting investing investment bank banking wallet subscription subscriptions pricing salary price prices"},
+{id:"edu",en:"Learning & Education",n:"학습·교육",k:"learn learning course courses quiz quizzes flashcard flashcards tutor tutorial education educational student students study math vocabulary language languages teach teaching kids school homework explainer"},
+{id:"media",en:"Image, Video & Music",n:"이미지·영상·음악",k:"image images video videos photo photos music audio sound design art font fonts svg animation 3d drawing paint camera podcast synth daw midi editor generator wallpaper icons voice speech tts"},
+{id:"game",en:"Games & Fun",n:"게임·놀이",k:"game games gaming puzzle puzzles chess play multiplayer wordle arcade roguelike rpg sudoku crossword trivia toy fun simulator"},
+{id:"health",en:"Health & Fitness",n:"건강·운동",k:"health fitness workout workouts exercise diet sleep meditation medical doctor running calorie calories nutrition mental therapy wellness gym food recipe recipes meal"},
+{id:"social",en:"Community & Social",n:"커뮤니티·소셜",k:"social community chat forum dating friends network messaging messenger feed newsletter reddit twitter bluesky mastodon discord slack comments group groups news reader rss hn hacker"},
+{id:"biz",en:"Commerce & Marketing",n:"커머스·마케팅",k:"ecommerce e-commerce shop shopify store marketing seo sales crm startup startups saas ads advertising customer customers landing leads b2b founders hiring jobs job recruiting"},
+{id:"travel",en:"Travel & Maps",n:"여행·지도",k:"travel map maps trip trips flight flights hotel city cities location gps restaurant restaurants places geo weather transit train"},
+{id:"data",en:"Data & Analytics",n:"데이터·분석",k:"data dataset datasets analytics dashboard sql visualization chart charts spreadsheet csv search scraper scraping monitoring metrics logs observability query"},
+{id:"sec",en:"Security & Privacy",n:"보안·프라이버시",k:"security privacy encryption encrypted password passwords auth authentication vulnerability vpn secure secrets malware firewall private self-hosted webauthn"},
+{id:"hw",en:"Hardware & OS",n:"하드웨어·OS",k:"linux hardware raspberry arduino emulator os kernel robot robotics drone esp32 firmware macos windows ios android iphone mac embedded fpga chip"},
+{id:"etc",en:"Other",n:"기타",k:""}
 ];
 const ETC=CATS.length-1;
 CATS.forEach(c=>c.ks=new Set(c.k.split(" ").filter(Boolean)));
@@ -227,9 +278,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:"";
 const hnUrl=id=>"https://news.ycombinator.com/item?id="+encodeURIComponent(id);
-const fmt=n=>Math.round(n).toLocaleString("ko-KR");
+const fmt=n=>Math.round(n).toLocaleString(LOC());
 const pct=g=>(g>=0?"+":"")+Math.round(g*100)+"%";
-function ago(ts){const s=Date.now()/1e3-ts;if(s<60)return"방금";if(s<3600)return Math.floor(s/60)+"분 전";if(s<86400)return Math.floor(s/3600)+"시간 전";return Math.floor(s/86400)+"일 전"}
+function ago(ts){const s=Date.now()/1e3-ts;return s<60?tf("ago",-1):s<3600?tf("ago",Math.floor(s/60),"m"):s<86400?tf("ago",Math.floor(s/3600),"h"):tf("ago",Math.floor(s/86400),"d")}
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function rng(seed){let s=seed%2147483647||1;return()=>{s=(s*16807)%2147483647;return s/2147483647}}
 const tok=s=>(s||"").toLowerCase().match(/[a-z0-9][a-z0-9+#.-]*[a-z0-9+#]|[a-z0-9]/g)||[];
@@ -282,8 +333,7 @@ function build(apps){
   for(const[w,x]of v){let l=inv.get(w);if(!l)inv.set(w,l=[]);l.push([i,x/n])}APPS[i].terms=v.sort((a,b)=>b[1]-a[1]).slice(0,8).map(z=>z[0])});
  IDX={idf,inv};
  layout()}
-function quad(s){const hi=s.n>=medCount;return s.g>=0?(hi?"선두":"급부상"):(hi?"포화":"틈새")}
-const QDESC={"선두":"출시 많고 점유율도 느는 중","포화":"출시 많지만 점유율 감소","급부상":"아직 적지만 빠르게 느는 중","틈새":"출시 적고 관심도 정체"};
+function quad(s){const hi=s.n>=medCount;return s.g>=0?(hi?"lead":"rise"):(hi?"sat":"niche")}
 
 /* ── 3D 배치 ── */
 let stars=[];
@@ -334,8 +384,8 @@ function frame(now){
  // 분야 라벨
  ctx.textAlign="center";
  for(let i=0;i<ETC;i++){const c=CATS[i],s=STATS[i];if(!s)continue;const q=proj(...c.p),a=Math.max(.2,Math.min(1,(q[2]+1.1)/1.6))*(dim?.5:1);c.lx=q[0];c.ly=q[1]-14*zoom;
-  ctx.shadowColor="rgba(0,0,0,.95)";ctx.shadowBlur=6;ctx.font="700 12px "+FAM;ctx.fillStyle=`rgba(236,238,252,${a})`;ctx.fillText(c.n,c.lx,c.ly);
-  ctx.font="600 10px sans-serif";ctx.fillStyle=gCol(s.g,72,a);ctx.fillText(fmt(s.n)+"개 · "+pct(s.g),c.lx,c.ly+13);ctx.shadowBlur=0}
+  ctx.shadowColor="rgba(0,0,0,.95)";ctx.shadowBlur=6;ctx.font="700 12px "+FAM;ctx.fillStyle=`rgba(236,238,252,${a})`;ctx.fillText(cn(i),c.lx,c.ly);
+  ctx.font="600 10px sans-serif";ctx.fillStyle=gCol(s.g,72,a);ctx.fillText(tf("n",s.n)+" · "+pct(s.g),c.lx,c.ly+13);ctx.shadowBlur=0}
  requestAnimationFrame(frame)}
 
 /* ── 포인터 ── */
@@ -352,7 +402,7 @@ cv.addEventListener("wheel",e=>{e.preventDefault();zoomT=Math.max(.5,Math.min(4,
 function nearest(x,y,max){let b=null,bd=max;for(const s of stars){if(!s.vis)continue;const d=Math.hypot(s.sx-x,s.sy-y);if(d<bd){bd=d;b=s}}return b}
 function hoverAt(x,y){const s=nearest(x,y,10);hover=s;const t=$("tip");
  if(!s){hideTip();cv.style.cursor="";return}cv.style.cursor="pointer";
- t.innerHTML=esc(s.title)+`<small>${esc(CATS[s.c].n)} · ▲${s.p} · ${ago(s.ts)}</small>`;t.style.display="block";
+ t.innerHTML=esc(s.title)+`<small>${esc(cn(s.c))} · ▲${s.p} · ${ago(s.ts)}</small>`;t.style.display="block";
  t.style.left=Math.min(x+14,W-290)+"px";t.style.top=(y+14)+"px"}
 function hideTip(){$("tip").style.display="none";hover=null}
 function tap(x,y){if(view!=="galaxy")return;const s=nearest(x,y,16);if(s){showApp(s);return}
@@ -361,24 +411,26 @@ function focusOn(p,z){auto=false;const fy=Math.atan2(-p.x,p.z),z1=-p.x*Math.sin(
 
 /* ════════════ 패널 ════════════ */
 const panel=$("panel");
-function openPanel(h){document.body.classList.add("has-panel");setTimeout(()=>view==="bubble"&&drawBubble(),0);panel.innerHTML='<button class="x" aria-label="닫기">✕</button>'+h;panel.classList.add("on");panel.scrollTop=0;panel.querySelector(".x").onclick=closePanel}
+function openPanel(h){document.body.classList.add("has-panel");setTimeout(()=>view==="bubble"&&drawBubble(),0);panel.innerHTML='<button class="x" aria-label="'+t("close")+'">✕</button>'+h;panel.classList.add("on");panel.scrollTop=0;panel.querySelector(".x").onclick=closePanel}
 function closePanel(){panel.classList.remove("on");document.body.classList.remove("has-panel");sel=null;if(view==="bubble")setTimeout(drawBubble,0)}
-const catChip=i=>`<span class="chip"><i style="background:${i===ETC?"#aab":gCol(STATS[i].g)}"></i>${esc(CATS[i].n)}</span>`;
-const appLinks=a=>`<div class="btns">${a.url?`<a class="btn pri" href="${esc(a.url)}" target="_blank" rel="noopener">앱 열기 ↗</a>`:""}<a class="btn" href="${hnUrl(a.id)}" target="_blank" rel="noopener">HN 토론 ↗</a></div>`;
+const catChip=i=>`<span class="chip"><i style="background:${i===ETC?"#aab":gCol(STATS[i].g)}"></i>${esc(cn(i))}</span>`;
+const appLinks=a=>`<div class="btns">${a.url?`<a class="btn pri" href="${esc(a.url)}" target="_blank" rel="noopener">${t("openApp")}</a>`:""}<a class="btn" href="${hnUrl(a.id)}" target="_blank" rel="noopener">${t("hnThread")}</a></div>`;
 function showApp(a,noFocus){sel={type:"app",a};if(!noFocus)focusOn(a,2.2);
  let host="news.ycombinator.com";try{if(a.url)host=new URL(a.url).hostname.replace(/^www\./,"")}catch(e){}
  openPanel(`<div class="kick">APP · ${esc(host)}</div><h3>${esc(a.title)}</h3><div style="margin-top:8px">${catChip(a.c)}</div>
- <div class="stats"><div><b>▲ ${fmt(a.p)}</b><span>포인트</span></div><div><b>${fmt(a.cm)}</b><span>댓글</span></div><div><b style="font-size:13px">${ago(a.ts)}</b><span>${new Date(a.ts*1e3).toLocaleDateString("ko-KR")}</span></div></div>
+ <div class="stats"><div><b>▲ ${fmt(a.p)}</b><span>${t("points")}</span></div><div><b>${fmt(a.cm)}</b><span>${t("comments")}</span></div><div><b style="font-size:13px">${ago(a.ts)}</b><span>${new Date(a.ts*1e3).toLocaleDateString(LOC())}</span></div></div>
  ${a.tx?`<p class="desc">${esc(a.tx)}${a.tx.length>=320?"…":""}</p>`:""}${appLinks(a)}`)}
 function showCat(i){const s=STATS[i],c=CATS[i];sel={type:"cat",i};if(view==="galaxy")focusOn({x:c.p[0],y:c.p[1],z:c.p[2]},1.6);
- openPanel(`<div class="kick">분야 · ${s.q}</div><h3>${esc(c.n)}</h3><div style="color:var(--sub);font-size:12px">${QDESC[s.q]}</div>
- <div class="stats"><div><b>${fmt(s.n)}</b><span>6개월 출시</span></div><div><b style="color:${gCol(s.g,72)}">${pct(s.g)}</b><span>점유율 증감</span></div><div><b>${fmt(s.react)}</b><span>반응 합계</span></div></div>
- <div class="stats"><div><b>${fmt(s.rec)}</b><span>최근 90일</span></div><div><b>${fmt(s.prev)}</b><span>이전 90일</span></div><div><b>${fmt(s.react/Math.max(1,s.n))}</b><span>앱당 반응</span></div></div>
- <h4>반응 상위 앱</h4><div class="mini">${s.apps.slice(0,12).map((a,k)=>`<a href="#" data-k="${k}"><span>${esc(a.title)}</span><small>▲${a.p}</small></a>`).join("")}</div>`);
+ openPanel(`<div class="kick">${t("catKick")} · ${t(s.q)}</div><h3>${esc(cn(i))}</h3><div style="color:var(--sub);font-size:12px">${t(s.q+"D")}</div>
+ <div class="stats"><div><b>${fmt(s.n)}</b><span>${t("launches6")}</span></div><div><b style="color:${gCol(s.g,72)}">${pct(s.g)}</b><span>${t("shareChg")}</span></div><div><b>${fmt(s.react)}</b><span>${t("reactSum")}</span></div></div>
+ <div class="stats"><div><b>${fmt(s.rec)}</b><span>${t("last90")}</span></div><div><b>${fmt(s.prev)}</b><span>${t("prev90")}</span></div><div><b>${fmt(s.react/Math.max(1,s.n))}</b><span>${t("perApp")}</span></div></div>
+ <h4>${t("topReact")}</h4><div class="mini">${s.apps.slice(0,12).map((a,k)=>`<a href="#" data-k="${k}"><span>${esc(a.title)}</span><small>▲${a.p}</small></a>`).join("")}</div>`);
  panel.querySelectorAll(".mini a").forEach(el=>el.onclick=e=>{e.preventDefault();setView("galaxy");showApp(s.apps[+el.dataset.k])})}
 
 /* ════════════ 중복 진단 ════════════ */
-function expand(q){const low=q.toLowerCase();let en=tok(low).filter(w=>/[a-z]/.test(w)).join(" "),hits=[];
+/* 영어 입력도 같은 사전으로 동의어 확장: 사전 값의 첫 단어 → 값 전체 (budget → budget expense tracker finance) */
+const EXP={};for(const k in KO){const v=KO[k],w=v.split(" ")[0];if(v.includes(" ")&&!EXP[w])EXP[w]=v}
+function expand(q){const low=q.toLowerCase(),ws=tok(low).filter(w=>/[a-z]/.test(w));let en=ws.map(w=>EXP[w]||EXP[stem(w)]||w).join(" "),hits=[];
  for(const k in KO)if(low.includes(k)){en+=" "+KO[k];hits.push(k)}return{en,hits}}
 function search(q){const{en,hits}=expand(q),qt=terms(en),tf=new Map();for(const w of qt)tf.set(w,(tf.get(w)||0)+1);
  const qv=[];let n=0;for(const[w,f]of tf){const i=IDX.idf.get(w);if(!i)continue;const x=(1+Math.log(f))*i;qv.push([w,x]);n+=x*x}n=Math.sqrt(n)||1;
@@ -393,38 +445,38 @@ function diagnose(q){
  else{const R=rng(hash(q));let best=-1,p;for(let i=0;i<250;i++){const c=[(R()*2-1)*1.1,(R()*2-1)*.6,(R()*2-1)*1.1];let m=9;for(let j=0;j<stars.length;j+=3){const s=stars[j],d=Math.hypot(s.x-c[0],s.y-c[1],s.z-c[2]);if(d<m)m=d}if(m>best){best=m;p=c}}me={x:p[0],y:p[1],z:p[2]}}
  nb=top.slice(0,5).map(x=>x.a);
  // 판정 (키워드 유사도 기준 초안값 — 임베딩 도입 시 기획서 기준 0.85/0.70으로 교체)
- let v;if(s1>=.5&&around>=10)v={t:"이미 있음",d:"거의 같은 앱이 여러 개 있어요. 차별화가 꼭 필요해요.",ic:"⛔",c:"var(--bad)"};
- else if(s1>=.2)v={t:"비슷한 앱 있음",d:"비슷하지만 다르게 만들 여지가 있어요.",ic:"⚠️",c:"var(--warn)"};
- else v={t:"새로운 영역",d:"수집 범위 안에선 가까운 앱이 적어요. 선점 가능성은 있지만 수요 검증이 필요해요.",ic:"✨",c:"var(--good)"};
- const S=STATS[cat];
+ let v;if(s1>=.5&&around>=10)v={k:"vExists",ic:"⛔",c:"var(--bad)"};
+ else if(s1>=.2)v={k:"vSimilar",ic:"⚠️",c:"var(--warn)"};
+ else v={k:"vNew",ic:"✨",c:"var(--good)"};
+ v.t=t(v.k);v.d=t(v.k+"D");const S=STATS[cat];
  // 경쟁 앱 공통 키워드
  const kw=new Map();top.forEach(t=>t.a.terms.forEach(w=>kw.set(w,(kw.get(w)||0)+1)));
  const qset=new Set(terms(r.en));const common=[...kw].filter(([w,c])=>c>=2&&!qset.has(w)).sort((a,b)=>b[1]-a[1]).slice(0,5).map(z=>z[0]);
  const star=top.slice().sort((a,b)=>b.a.p-a.a.p)[0];
  const alt=STATS.map((s,i)=>({s,i})).filter(z=>z.i!==ETC&&z.i!==cat&&z.s.g>0).sort((a,b)=>(a.s.n/(1+a.s.g))-(b.s.n/(1+b.s.g)))[0];
  const sug=[];
- if(common.length)sug.push(`가까운 앱들이 이미 <b>${common.map(esc).join(", ")}</b>를 내세우고 있어요. 이 요소만으로는 차별화가 어려우니, 대상(예: 한국어 사용자·특정 직군)이나 상황을 더 좁혀 보세요.`);
- else sug.push(`가까운 앱의 공통 요소가 뚜렷하지 않아요. 핵심 기능 1개에 집중해 빠르게 수요부터 확인해 보세요.`);
- if(star)sug.push(`가장 반응이 큰 <b>${esc(star.a.title)}</b>(▲${star.a.p}, 댓글 ${star.a.cm})의 HN 댓글에서 사용자가 아쉬워한 점을 찾아 그 빈틈을 공략해 보세요.`);
- sug.push(S.q==="포화"||S.q==="선두"?`<b>${esc(CATS[cat].n)}</b> 영역은 6개월간 ${fmt(S.n)}개가 출시된 <b>${S.q}</b> 구간이에요. 기능 추가보다 경험(속도·디자인·자동 입력)으로 차별화하는 편이 유리해요.`:`<b>${esc(CATS[cat].n)}</b> 영역은 <b>${S.q}</b> 구간(${fmt(S.n)}개, 점유율 ${pct(S.g)})이라 경쟁이 비교적 덜해요. 초기 사용자 확보에 집중해 보세요.`);
- if(alt)sug.push(`대안 영역: 같은 아이디어를 <b>${esc(CATS[alt.i].n)}</b>(${fmt(alt.s.n)}개, 점유율 ${pct(alt.s.g)})과 결합하면 덜 붐비면서 성장 중인 쪽으로 옮길 수 있어요.`);
+ if(common.length)sug.push(tf("sCommon",common.map(esc).join(", ")));
+ else sug.push(tf("sNoCommon"));
+ if(star)sug.push(tf("sStar",esc(star.a.title),star.a.p,star.a.cm));
+ sug.push(S.q==="sat"||S.q==="lead"?tf("sCrowded",esc(cn(cat)),S.n,t(S.q)):tf("sOpen",esc(cn(cat)),S.n,t(S.q),pct(S.g)));
+ if(alt)sug.push(tf("sAlt",esc(cn(alt.i)),alt.s.n,pct(alt.s.g)));
  return{q,v,top,s1,around,cat,S,sug,common,hits:r.hits,known:r.known}}
 
-function runDiag(){const q=$("q").value.trim();if(!q||!APPS.length)return;$("q").blur();
- const d=diagnose(q);lastDiag=d;sel={type:"diag"};setView("galaxy");if(me)focusOn(me,1.7);
- const kwNote=d.known?"":`<div class="note" style="margin-top:8px;border:0;padding:0;color:var(--warn)">입력에서 인식된 키워드가 없어요. 영어 단어를 섞거나(예: budget, habit) 더 구체적으로 적어 보세요.</div>`;
- openPanel(`<div class="kick">★ 중복 진단 결과</div><h3>“${esc(d.q)}”</h3>${kwNote}
+function runDiag(qq){const q=(qq||$("q").value).trim();if(!q||!APPS.length)return;$("q").blur();
+ const d=diagnose(q);lastDiag=d;sel={type:"diag"};if(!qq){setView("galaxy");if(me)focusOn(me,1.7)}
+ const kwNote=d.known?"":`<div class="note" style="margin-top:8px;border:0;padding:0;color:var(--warn)">${t("noKw")}</div>`;
+ openPanel(`<div class="kick">${t("diagKick")}</div><h3>“${esc(d.q)}”</h3>${kwNote}
  <div class="verdict" style="background:color-mix(in srgb,${d.v.c} 14%,transparent);border:1px solid color-mix(in srgb,${d.v.c} 40%,transparent)"><div class="ic" style="background:color-mix(in srgb,${d.v.c} 22%,transparent)">${d.v.ic}</div><div><b style="color:${d.v.c}">${d.v.t}</b><span>${d.v.d}</span></div></div>
- <div class="stats"><div><b>${Math.round(d.s1*100)}%</b><span>최고 유사도</span></div><div><b>${fmt(d.around)}</b><span>유사 앱(20%↑)</span></div><div><b style="font-size:13px">${esc(CATS[d.cat].n)}</b><span>${d.S.q} · ${pct(d.S.g)}</span></div></div>
- <h4>가장 가까운 앱</h4><div class="nb">${d.top.slice(0,6).map(t=>`<a href="${esc(t.a.url||hnUrl(t.a.id))}" target="_blank" rel="noopener"><div class="tt"><span>${esc(t.a.title)}</span><small>${Math.round(t.s*100)}% · ▲${t.a.p}</small></div><div class="simbar"><i style="width:${Math.min(100,t.s*100)}%"></i></div></a>`).join("")||'<div style="color:var(--sub)">가까운 앱을 찾지 못했어요.</div>'}</div>
- <h4>개선 방향</h4><ol class="sugg">${d.sug.map(s=>`<li>${s}</li>`).join("")}</ol>
- <div class="btns"><button class="btn pri" id="cpPrompt">📋 AI 코딩 도구용 프롬프트 복사</button><button class="btn" id="toBubble">◉ 시장 지도에서 보기</button></div>
- <div class="note">Show HN 최근 6개월(▲${MINPTS}+) ${fmt(APPS.length)}개 앱 안에서의 키워드 유사도 결과예요. 개선 방향은 규칙 기반 제안이며, 특허·상표 침해 판단이 아니에요.</div>`);
+ <div class="stats"><div><b>${Math.round(d.s1*100)}%</b><span>${t("topSim")}</span></div><div><b>${fmt(d.around)}</b><span>${t("simN")}</span></div><div><b style="font-size:13px">${esc(cn(d.cat))}</b><span>${t(d.S.q)} · ${pct(d.S.g)}</span></div></div>
+ <h4>${t("closest")}</h4><div class="nb">${d.top.slice(0,6).map(t=>`<a href="${esc(t.a.url||hnUrl(t.a.id))}" target="_blank" rel="noopener"><div class="tt"><span>${esc(t.a.title)}</span><small>${Math.round(t.s*100)}% · ▲${t.a.p}</small></div><div class="simbar"><i style="width:${Math.min(100,t.s*100)}%"></i></div></a>`).join("")||'<div style="color:var(--sub)">'+t("noClose")+'</div>'}</div>
+ <h4>${t("improve")}</h4><ol class="sugg">${d.sug.map(s=>`<li>${s}</li>`).join("")}</ol>
+ <div class="btns"><button class="btn pri" id="cpPrompt">${t("copyPrompt")}</button><button class="btn" id="toBubble">${t("toMap")}</button></div>
+ <div class="note">${tf("note",MINPTS,APPS.length)}</div>`);
  $("cpPrompt").onclick=()=>copyPrompt(d);$("toBubble").onclick=()=>setView("bubble")}
 let lastDiag=null;
 function copyPrompt(d){const strip=s=>s.replace(/<[^>]+>/g,"");
- const t=`다음 아이디어로 앱을 만들려고 해.\n\n아이디어: ${d.q}\n\n[시장 진단 · Vibe Galaxy]\n- 판정: ${d.v.t} (최고 유사도 ${Math.round(d.s1*100)}%, 유사 앱 ${d.around}개)\n- 분야: ${CATS[d.cat].n} — ${d.S.q} 구간, 6개월 출시 ${d.S.n}개, 점유율 ${pct(d.S.g)}\n\n[가장 가까운 기존 앱]\n${d.top.slice(0,5).map((t,i)=>`${i+1}. ${t.a.title} — ${t.a.url||hnUrl(t.a.id)}`).join("\n")}\n\n[차별화 방향]\n${d.sug.map((s,i)=>`${i+1}. ${strip(s)}`).join("\n")}\n\n위 기존 앱과 겹치지 않도록 차별화 포인트를 핵심 기능으로 삼아, MVP 기능 목록과 화면 구성을 먼저 제안한 뒤 구현해 줘.`;
- (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("프롬프트를 복사했어요"),()=>{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast("프롬프트를 복사했어요")})}
+ const txt=tf("prompt",{q:d.q,vt:d.v.t,sim:Math.round(d.s1*100),around:d.around,cat:cn(d.cat),quad:t(d.S.q),n:d.S.n,g:pct(d.S.g),apps:d.top.slice(0,5).map((x,i)=>`${i+1}. ${x.a.title} — ${x.a.url||hnUrl(x.a.id)}`).join("\n"),sug:d.sug.map((x,i)=>`${i+1}. ${strip(x)}`).join("\n")});
+ (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(t("copied")),()=>{const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast(t("copied"))})}
 
 /* ════════════ 버블차트 ════════════ */
 const bc=$("bubble"),bx=bc.getContext("2d");let bHits=[],bHover=-1;
@@ -440,23 +492,30 @@ function drawBubble(){const r=$("bubbleWrap").getBoundingClientRect();if(!r.widt
  bx.fillStyle="rgba(255,255,255,.018)";bx.fillRect(x0,P.t,w-P.r-x0,y0-P.t);
  bx.strokeStyle="rgba(160,175,255,.28)";bx.setLineDash([4,5]);bx.beginPath();bx.moveTo(x0,P.t);bx.lineTo(x0,h-P.b);bx.moveTo(P.l,y0);bx.lineTo(w-P.r,y0);bx.stroke();bx.setLineDash([]);
  bx.font="700 13px "+getComputedStyle(document.body).fontFamily;bx.fillStyle="rgba(236,238,252,.22)";
- bx.textAlign="right";bx.fillText("선두",w-P.r-8,P.t+18);bx.fillText("급부상",w-P.r-8,h-P.b-10);
- bx.textAlign="left";bx.fillText("포화",P.l+8,P.t+18);bx.fillText("틈새",P.l+8,h-P.b-10);
+ bx.textAlign="right";bx.fillText(t("lead"),w-P.r-8,P.t+18);bx.fillText(t("rise"),w-P.r-8,h-P.b-10);
+ bx.textAlign="left";bx.fillText(t("sat"),P.l+8,P.t+18);bx.fillText(t("niche"),P.l+8,h-P.b-10);
  // 축
  bx.font="10px sans-serif";bx.fillStyle="rgba(142,149,187,.9)";bx.strokeStyle="rgba(160,175,255,.08)";
  for(const n of[10,20,50,100,200,500,1000,2000,5000]){const l=Math.log10(n);if(l<ymin||l>ymax)continue;const y=Y(n);bx.beginPath();bx.moveTo(P.l,y);bx.lineTo(w-P.r,y);bx.stroke();bx.textAlign="right";bx.fillText(fmt(n),P.l-8,y+3)}
  const step=(xmax-xmin)>1?.25:.1;for(let g=Math.ceil(xmin/step)*step;g<=xmax;g+=step){const x=X(g);bx.textAlign="center";bx.fillText(pct(g),x,h-P.b+16)}
- bx.fillText("← 점유율 감소 · 증가 →",(P.l+w-P.r)/2,h-6);
- bx.save();bx.translate(12,(P.t+h-P.b)/2);bx.rotate(-Math.PI/2);bx.textAlign="center";bx.fillText("6개월 출시 수 (로그)",0,0);bx.restore();
+ bx.fillText(t("axisX"),(P.l+w-P.r)/2,h-6);
+ bx.save();bx.translate(12,(P.t+h-P.b)/2);bx.rotate(-Math.PI/2);bx.textAlign="center";bx.fillText(t("axisY"),0,0);bx.restore();
  // 버블
  bHits=[];const fam=getComputedStyle(document.body).fontFamily;
  cs.sort((a,b)=>b.s.react-a.s.react).forEach(({s,i})=>{const x=X(s.g),y=Y(s.n),rr=R(s.react),on=bHover===i||(sel&&sel.type==="cat"&&sel.i===i)||(lastDiag&&lastDiag.cat===i);
   const gr=bx.createRadialGradient(x-rr*.3,y-rr*.3,0,x,y,rr);gr.addColorStop(0,gCol(s.g,70,on?.75:.55));gr.addColorStop(1,gCol(s.g,50,on?.35:.18));
   bx.fillStyle=gr;bx.beginPath();bx.arc(x,y,rr,0,7);bx.fill();bx.lineWidth=on?2:1;bx.strokeStyle=gCol(s.g,72,on?1:.7);bx.stroke();
-  bx.textAlign="center";bx.font="700 12px "+fam;bx.fillStyle="#eceefc";bx.fillText(CATS[i].n,x,y-2);
-  bx.font="600 10px "+fam;bx.fillStyle="rgba(236,238,252,.75)";bx.fillText(fmt(s.n)+" · "+pct(s.g),x,y+12);
-  bHits.push({i,x,y,r:Math.max(rr,22)})});
- if(lastDiag){const s=STATS[lastDiag.cat];if(lastDiag.cat!==ETC){const x=X(s.g),y=Y(s.n)-R(s.react)-12;bx.font="22px sans-serif";bx.textAlign="center";bx.fillStyle="#ffd86b";bx.shadowColor="#ffd86b";bx.shadowBlur=12;bx.fillText("★",x,y);bx.shadowBlur=0;bx.font="700 11px "+fam;bx.fillText("내 아이디어",x,y-18)}}
+  bHits.push({i,x,y,r:Math.max(rr,22),rr,s})});
+ // 라벨: 차트 안으로 붙잡고, 먼저 놓인 라벨과 겹치면 버블 위/아래로 옮김
+ const boxes=[],hit=(a,b)=>a.l<b.r&&b.l<a.r&&a.t<b.b&&b.t<a.b;
+ bx.textAlign="center";
+ for(const b of bHits){bx.font="700 12px "+fam;const name=cn(b.i),sub=fmt(b.s.n)+" · "+pct(b.s.g),lw=Math.max(bx.measureText(name).width,60)+6;
+  const cx=Math.max(P.l+lw/2,Math.min(w-P.r-lw/2,b.x));let box=null,cy=b.y;
+  for(const dy of[0,-(b.rr+16),b.rr+18,-(b.rr+40),b.rr+42]){const y=b.y+dy,c={l:cx-lw/2,r:cx+lw/2,t:y-14,b:y+16};if(c.t<P.t||c.b>h-P.b)continue;if(!boxes.some(o=>hit(o,c))){box=c;cy=y;break}}
+  if(!box)box={l:cx-lw/2,r:cx+lw/2,t:b.y-14,b:b.y+16};boxes.push(box);
+  bx.shadowColor="rgba(5,6,15,.9)";bx.shadowBlur=4;bx.fillStyle="#eceefc";bx.fillText(name,cx,cy-2);
+  bx.font="600 10px "+fam;bx.fillStyle="rgba(236,238,252,.75)";bx.fillText(sub,cx,cy+12);bx.shadowBlur=0}
+ if(lastDiag){const s=STATS[lastDiag.cat];if(lastDiag.cat!==ETC){const x=X(s.g),y=Y(s.n)-R(s.react)-12;bx.font="22px sans-serif";bx.textAlign="center";bx.fillStyle="#ffd86b";bx.shadowColor="#ffd86b";bx.shadowBlur=12;bx.fillText("★",x,y);bx.shadowBlur=0;bx.font="700 11px "+fam;bx.fillText(t("yourIdea"),x,y-18)}}
  bHits.reverse()}
 const bHit=e=>{const r=bc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;for(const b of bHits)if(Math.hypot(b.x-x,b.y-y)<b.r)return b.i;return -1};
 bc.addEventListener("pointermove",e=>{const i=bHit(e);bc.style.cursor=i>=0?"pointer":"";if(i!==bHover){bHover=i;drawBubble()}});
@@ -465,7 +524,7 @@ bc.addEventListener("click",e=>{const i=bHit(e);if(i>=0){showCat(i);drawBubble()
 /* ════════════ 급상승 ════════════ */
 function trending(){const now=nowS();return APPS.filter(a=>now-a.ts<14*DAY).map(a=>({a,sc:(a.p+a.cm*.5)/Math.pow((now-a.ts)/3600+2,.8)})).sort((x,y)=>y.sc-x.sc).slice(0,10)}
 function renderTrend(){const L=trending(),mx=L[0]?L[0].sc:1;
- $("trendList").innerHTML=L.map((t,k)=>`<li data-k="${k}"><div class="rk">${k+1}</div><div style="min-width:0"><div class="t">${esc(t.a.title)}</div><div class="m">${catChip(t.a.c)}<span>▲${t.a.p} · 댓글 ${t.a.cm} · ${ago(t.a.ts)}</span></div></div><div class="sc"><b>${Math.round(t.sc/mx*100)}</b>점</div></li>`).join("")||"<li>최근 14일 데이터가 없어요.</li>";
+ $("trendList").innerHTML=L.map((x,k)=>`<li data-k="${k}"><div class="rk">${k+1}</div><div style="min-width:0"><div class="t">${esc(x.a.title)}</div><div class="m">${catChip(x.a.c)}<span>▲${x.a.p} · ${tf("cmt",x.a.cm)} · ${ago(x.a.ts)}</span></div></div><div class="sc"><b>${Math.round(x.sc/mx*100)}</b>${t("pts")}</div></li>`).join("")||"<li>"+t("noTrend")+"</li>";
  $("trendList").querySelectorAll("li[data-k]").forEach(li=>li.onclick=()=>{setView("galaxy");showApp(L[+li.dataset.k].a)})}
 
 /* ════════════ 뷰 전환 ════════════ */
@@ -479,7 +538,7 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setView(b.dat
 /* ════════════ 라이브 속보 (60초마다 신규 Show HN 폴링) ════════════ */
 let liveQ=[],liveI=0,lastTs=0,today=0,tickApp=null;
 function tick(a,fresh){const tk=$("tk");tickApp=a;tk.classList.remove("in");void tk.offsetWidth;
- tk.innerHTML=`<em style="color:${a.c===ETC?"#aab":gCol(STATS[a.c].g,72)}">${esc(CATS[a.c].n)}</em> · ${esc(a.title)} <span style="color:var(--sub)">${fresh?"방금 출시":ago(a.ts)}</span>`;tk.classList.add("in")}
+ tk.innerHTML=`<em style="color:${a.c===ETC?"#aab":gCol(STATS[a.c].g,72)}">${esc(cn(a.c))}</em> · ${esc(a.title)} <span style="color:var(--sub)">${fresh?t("justNow"):ago(a.ts)}</span>`;tk.classList.add("in")}
 async function poll(first){try{
   const p={tags:"show_hn",hitsPerPage:first?30:50,attributesToHighlight:"none",attributesToRetrieve:"title,points,url,created_at_i,num_comments,story_text"};
   if(!first)p.numericFilters="created_at_i>"+lastTs;
@@ -492,7 +551,7 @@ async function poll(first){try{
   liveQ=liveQ.slice(-40);setLive(true);return true}catch(e){setLive(false);return false}}
 let LIVE=false,pollTimer=0;
 function setLive(ok){LIVE=ok;$("srcDot").classList.toggle("off",!ok&&!SNAP);updateSrc()}
-function updateSrc(){$("srcTxt").innerHTML=!APPS.length?(LIVE?"Show HN 연결됨 · 수집 중…":"불러오는 중…"):LIVE?`<span class="long">Show HN 실데이터 · </span>${fmt(APPS.length)}개 앱 · ${ago(fetchedAt/1e3)} 수집`:SNAP?`<span class="long">Show HN 스냅샷 · </span>${fmt(APPS.length)}개 앱 · ${new Date(SNAP.t).toLocaleDateString("ko-KR")} 기준`:"라이브 연결 끊김 · 재시도 중"}
+function updateSrc(){$("srcTxt").innerHTML=!APPS.length?t(LIVE?"srcLiveLoading":"srcLoading"):LIVE?`<span class="long">${t("srcLive")}</span>${tf("apps",APPS.length)} · ${tf("collected",ago(fetchedAt/1e3))}`:SNAP?`<span class="long">${t("srcSnap")}</span>${tf("apps",APPS.length)} · ${tf("asOf",new Date(SNAP.t).toLocaleDateString(LOC()))}`:t("srcDown")}
 setInterval(()=>{if(!liveQ.length||!STATS.length)return;liveI=(liveI+1)%liveQ.length;tick(liveQ[liveQ.length-1-liveI])},6000);
 $("tick").onclick=()=>{if(tickApp){setView("galaxy");const s=stars.find(x=>x.id===tickApp.id);if(s)showApp(s);else window.open(tickApp.url||hnUrl(tickApp.id),"_blank","noopener")}};
 
@@ -500,7 +559,7 @@ $("tick").onclick=()=>{if(tickApp){setView("galaxy");const s=stars.find(x=>x.id=
  1) 함께 배포된 스냅샷(vg-snapshot.json)이 있으면 먼저 읽음 (GitHub Actions가 주기적으로 생성)
  2) HN API에 닿으면 라이브 모드: 신규 출시 폴링, 스냅샷이 36시간 넘게 묵었으면 API로 새로 수집
  3) API가 막힌 곳(Claude 아티팩트 등)에서는 스냅샷만으로 동작 */
-const prog=p=>{$("ldBar").style.width=Math.round(p*100)+"%";$("ldTxt").textContent=`Show HN 최근 6개월 출시 앱 수집 중… ${Math.round(p*100)}%`};
+const prog=p=>{$("ldBar").style.width=Math.round(p*100)+"%";$("ldTxt").textContent=tf("prog",Math.round(p*100))};
 async function boot(force){const L=$("loader");L.classList.remove("hide");$("ldErr").style.display="none";$("ldRetry").style.display="none";$("ldBar").style.width="4%";
  try{if(SNAP===null){try{const r=await fetch("vg-snapshot.json",{cache:"no-cache"});SNAP=r.ok?await r.json():false}catch(e){SNAP=false}}
   if(!lastTs)await poll(true);
@@ -509,10 +568,25 @@ async function boot(force){const L=$("loader");L.classList.remove("hide");$("ldE
   else{try{c=await loadApps(force,prog)}catch(e){if(SNAP)c=SNAP;else throw e}}
   fetchedAt=c.t;build(c.apps);$("go").disabled=false;
   if(LIVE){$("refresh").hidden=false;if(!pollTimer){if(liveQ.length)tick(liveQ[liveQ.length-1]);pollTimer=setInterval(()=>poll(false),POLL_MS)}}
-  else if(SNAP){$("refresh").hidden=true;$("tkb").textContent="최근";$("lc").parentNode.textContent=new Date(SNAP.t).toLocaleDateString("ko-KR")+" +"+fmt(SNAP.today);liveQ=SNAP.live.map(a=>(a.c=classify(a.title,a.tx),a));if(liveQ.length)tick(liveQ[liveQ.length-1])}
+  else if(SNAP){$("refresh").hidden=true;$("tkb").textContent=t("recent");$("tkc").textContent=new Date(SNAP.t).toLocaleDateString(LOC())+" +"+fmt(SNAP.today);liveQ=SNAP.live.map(a=>(a.c=classify(a.title,a.tx),a));if(liveQ.length)tick(liveQ[liveQ.length-1])}
   updateSrc();if(view==="bubble")drawBubble();if(view==="trend")renderTrend();
   setTimeout(()=>L.classList.add("hide"),250)}
- catch(e){$("ldErr").textContent="데이터를 불러오지 못했어요 ("+e.message+"). 네트워크를 확인해 주세요.";$("ldErr").style.display="block";$("ldRetry").style.display="inline-flex";setLive(false)}}
+ catch(e){$("ldErr").textContent=tf("err",e.message);$("ldErr").style.display="block";$("ldRetry").style.display="inline-flex";setLive(false)}}
+/* ── 언어 적용 · 전환 ── */
+function applyLang(){document.documentElement.lang=LANG;
+ document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+ document.querySelectorAll("[data-i18n-title]").forEach(el=>el.title=t(el.dataset.i18nTitle));
+ document.querySelectorAll("[data-i18n-ph]").forEach(el=>el.placeholder=t(el.dataset.i18nPh));
+ document.querySelectorAll("[data-i18n-aria]").forEach(el=>el.setAttribute("aria-label",t(el.dataset.i18nAria)));
+ $("langBtn").textContent=t("langBtn");$("langBtn").title=t("langTitle");$("langBtn").lang=LANG==="ko"?"en":"ko";
+ if(!APPS.length)return;
+ updateSrc();if(SNAP&&!LIVE){$("tkb").textContent=t("recent");$("tkc").textContent=new Date(SNAP.t).toLocaleDateString(LOC())+" +"+fmt(SNAP.today)}else if(today)$("lc").textContent=fmt(today);
+ if(tickApp)tick(tickApp);
+ if(sel&&panel.classList.contains("on")){if(sel.type==="app")showApp(sel.a,true);else if(sel.type==="cat")showCat(sel.i);else if(sel.type==="diag"&&lastDiag)runDiag(lastDiag.q)}
+ if(view==="bubble")drawBubble();if(view==="trend")renderTrend()}
+$("langBtn").onclick=()=>{LANG=LANG==="ko"?"en":"ko";try{localStorage.setItem("vg-lang",LANG)}catch(e){}
+ try{const u=new URL(location.href);if(u.searchParams.has("lang")){u.searchParams.set("lang",LANG);history.replaceState(null,"",u)}}catch(e){}applyLang()};
+applyLang();
 $("ldRetry").onclick=()=>boot(true);
 $("refresh").onclick=()=>boot(true);
 $("sf").addEventListener("submit",e=>{e.preventDefault();runDiag()});
