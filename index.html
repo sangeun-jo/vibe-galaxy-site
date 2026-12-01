@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Vibe Galaxy</title>
+<style>
+:root{
+ color-scheme:dark;
+ --bg:#05060f;--glass:rgba(13,16,34,.78);--glass2:rgba(22,27,54,.86);
+ --text:#eceefc;--sub:#8e95bb;--mute:#5d6488;--line:rgba(160,175,255,.16);--line2:rgba(160,175,255,.3);
+ --acc:#8aa4ff;--acc2:#b48cff;--star:#ffd86b;--good:#4fd6a0;--warn:#ffb547;--bad:#ff6b7d;
+ --r:16px;--font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Segoe UI",system-ui,sans-serif
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden;-webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;color:inherit;cursor:pointer}
+#galaxy{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#galaxy:active{cursor:grabbing}
+.glass{background:var(--glass);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+
+/* ── top bar ── */
+.top{position:fixed;left:0;right:0;top:0;z-index:10;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 0;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.top>*{pointer-events:auto}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo{width:30px;height:30px;border-radius:9px;background:conic-gradient(from 200deg,#5b7cff,#b48cff,#ff8ad1,#ffd86b,#5b7cff);display:grid;place-items:center;font-size:15px;color:#05060f;font-weight:900;box-shadow:0 0 22px rgba(140,150,255,.55)}
+.brand h1{margin:0;font-size:15px;letter-spacing:.16em;font-weight:800}
+.brand p{margin:1px 0 0;font-size:11px;color:var(--sub)}
+.tabs{display:flex;padding:4px;gap:2px;border-radius:12px}
+.tabs button{border:0;background:none;padding:7px 14px;border-radius:9px;font-size:13px;font-weight:600;color:var(--sub);transition:.2s}
+.tabs button:hover{color:var(--text)}
+.tabs button[aria-selected=true]{background:linear-gradient(135deg,rgba(138,164,255,.28),rgba(180,140,255,.22));color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.src{font-size:11px;color:var(--sub);display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:12px}
+.src .dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 8px var(--good);animation:pulse 2s infinite}
+.src .dot.off{background:var(--bad);box-shadow:0 0 8px var(--bad);animation:none}
+.src button{border:0;background:none;color:var(--acc);font-size:11px;padding:0}
+@keyframes pulse{50%{opacity:.35}}
+
+.tick{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:13px;overflow:hidden;max-width:760px;cursor:pointer;border-radius:12px}
+.tick b{background:#e5322d;color:#fff;font-size:10px;letter-spacing:.06em;padding:3px 8px;border-radius:5px;flex:none}
+.tick b.live{animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.5}}
+.tick>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.tick em{font-style:normal;font-weight:700}
+.tick small{color:var(--sub);flex:none;font-size:11px}
+#tk.in{animation:sl .45s ease-out}
+@keyframes sl{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+
+/* ── views ── */
+.view{position:fixed;z-index:5;left:16px;right:16px;top:calc(124px + env(safe-area-inset-top,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));display:none;flex-direction:column;padding:16px 18px}
+.view.on{display:flex;animation:fade .3s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.vh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.vh h2{margin:0;font-size:16px}
+.vh p{margin:3px 0 0;font-size:12px;color:var(--sub)}
+#bubbleWrap{position:relative;flex:1;min-height:0}
+#bubble{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--sub)}
+.legend i{display:block;width:120px;height:8px;border-radius:4px}
+.trend{flex:1;overflow:auto;margin:0 -6px;padding:0 6px}
+.trend ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.trend li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);cursor:pointer;transition:.15s}
+.trend li:hover{background:rgba(138,164,255,.09);border-color:var(--line2)}
+.trend .rk{font-size:18px;font-weight:800;color:var(--mute);text-align:center}
+.trend li:nth-child(-n+3) .rk{background:linear-gradient(135deg,var(--star),#ff8ad1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.trend .t{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trend .m{font-size:11px;color:var(--sub);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.trend .sc{text-align:right;font-size:12px;color:var(--sub)}
+.trend .sc b{display:block;font-size:15px;color:var(--text)}
+
+/* ── side panel ── */
+.panel{position:fixed;z-index:20;right:16px;top:calc(124px + env(safe-area-inset-top,0px));width:380px;max-height:calc(100% - 220px);overflow-y:auto;overflow-x:hidden;padding:16px 18px;font-size:13px;line-height:1.55;display:none}
+.panel.on{display:block;animation:fade .25s ease-out}
+.panel .x{position:sticky;top:0;float:right;border:0;background:rgba(255,255,255,.06);width:28px;height:28px;border-radius:8px;color:var(--sub);font-size:15px;margin:-4px -6px 0 8px}
+.panel h3{margin:0 0 2px;font-size:16px;line-height:1.35}
+.panel h4{margin:16px 0 8px;font-size:12px;color:var(--sub);font-weight:600;letter-spacing:.04em}
+.kick{font-size:11px;color:var(--sub);letter-spacing:.06em;margin-bottom:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:2px 9px;border-radius:999px;border:1px solid var(--line2);white-space:nowrap}
+.chip i{width:7px;height:7px;border-radius:50%;display:block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stats div{background:rgba(255,255,255,.04);border-radius:10px;padding:8px 10px}
+.stats b{display:block;font-size:16px}
+.stats span{font-size:11px;color:var(--sub)}
+.desc{color:#c9cdea;margin:10px 0 0;font-size:12.5px;word-break:break-word}
+.btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:rgba(255,255,255,.05);padding:8px 12px;border-radius:10px;font-size:12px;font-weight:600;color:var(--text)}
+.btn:hover{background:rgba(138,164,255,.15);text-decoration:none}
+.btn.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0a0c1c;border:0}
+.verdict{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;margin-top:10px}
+.verdict .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none}
+.verdict b{font-size:15px;display:block}
+.verdict span{font-size:12px;color:#c9cdea}
+.nb{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+.mini{grid-template-columns:minmax(0,1fr)}
+@media (min-width:861px){body.has-panel .view{right:412px}}
+.nb a{display:block;min-width:0;overflow:hidden;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid transparent;color:var(--text)}
+.nb a:hover{border-color:var(--line2);text-decoration:none}
+.nb .tt{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:600}
+.nb .tt span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb .tt small{color:var(--sub);font-weight:500;flex:none}
+.simbar{height:4px;border-radius:2px;background:rgba(255,255,255,.07);margin-top:6px;overflow:hidden}
+.simbar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--acc),var(--star))}
+.sugg{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:s}
+.sugg li{position:relative;padding:9px 10px 9px 34px;border-radius:10px;background:rgba(255,255,255,.035);font-size:12.5px}
+.sugg li::before{counter-increment:s;content:counter(s);position:absolute;left:10px;top:9px;width:17px;height:17px;border-radius:50%;background:rgba(138,164,255,.25);font-size:10px;font-weight:700;display:grid;place-items:center}
+.note{font-size:11px;color:var(--mute);margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.mini{display:grid;gap:4px;margin-top:4px}
+.mini a{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:6px 8px;border-radius:8px;color:var(--text)}
+.mini a:hover{background:rgba(255,255,255,.05);text-decoration:none}
+.mini a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini a small{color:var(--sub);flex:none}
+
+/* ── search ── */
+.search{position:fixed;z-index:15;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(680px,calc(100% - 32px));display:flex;gap:8px;padding:6px;border-radius:18px}
+.search input{flex:1;min-width:0;font:inherit;font-size:15px;padding:11px 12px;border:0;background:none;color:var(--text);outline:none}
+.search input::placeholder{color:var(--mute)}
+.search button{border:0;border-radius:13px;padding:0 18px;font-weight:700;background:linear-gradient(135deg,var(--star),#ff9f6b);color:#1a1205;white-space:nowrap;box-shadow:0 0 20px rgba(255,200,100,.3)}
+.search button:disabled{opacity:.4;cursor:default}
+.hint{position:fixed;z-index:4;left:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));font-size:11px;color:var(--mute);pointer-events:none}
+.glegend{position:fixed;z-index:4;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));padding:8px 12px;border-radius:12px}
+
+/* ── tooltip / toast / loader ── */
+#tip{position:fixed;z-index:30;pointer-events:none;padding:7px 10px;border-radius:10px;font-size:12px;max-width:280px;display:none;background:var(--glass2);border:1px solid var(--line2)}
+#tip small{display:block;color:var(--sub);font-size:11px;margin-top:2px}
+#toast{position:fixed;z-index:40;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);opacity:0;padding:9px 16px;border-radius:12px;font-size:13px;transition:.3s;pointer-events:none;background:var(--glass2);border:1px solid var(--line2)}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#loader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(ellipse at center,rgba(20,24,60,.6),var(--bg) 70%);transition:opacity .6s}
+#loader.hide{opacity:0;pointer-events:none}
+.ld{text-align:center;width:min(340px,80vw)}
+.ld .orb{width:64px;height:64px;margin:0 auto 18px;border-radius:50%;background:conic-gradient(from 0deg,#5b7cff,#b48cff,#ff8ad1,#ffd86b,#5b7cff);animation:spin 2.4s linear infinite;filter:blur(.5px);box-shadow:0 0 50px rgba(140,150,255,.6)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ld h2{margin:0 0 6px;font-size:15px;letter-spacing:.12em}
+.ld p{margin:0;font-size:12px;color:var(--sub)}
+.prog{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:16px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--star));transition:width .3s}
+.ld .err{color:var(--bad);margin-top:12px;font-size:12px;display:none}
+.ld .btn{margin-top:12px;display:none}
+
+@media (max-width:860px){
+ .top{padding-left:12px;padding-right:12px;gap:8px}
+ .brand p,.src span.long{display:none}
+ .tabs button{padding:6px 10px;font-size:12px}
+ .view{left:10px;right:10px;top:calc(140px + env(safe-area-inset-top,0px));padding:12px}
+ .panel{left:10px;right:10px;width:auto;top:auto;bottom:calc(78px + env(safe-area-inset-bottom,0px));max-height:52vh}
+ .hint,.glegend{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="galaxy" aria-label="앱 은하: 앱 1개가 별 1개"></canvas>
+
+<header class="top">
+ <div class="bar">
+  <div class="brand"><div class="logo">✦</div><div><h1>VIBE GALAXY</h1><p>만들기 전에 물어보는 앱 시장 지도</p></div></div>
+  <nav class="tabs glass" role="tablist">
+   <button role="tab" data-v="galaxy" aria-selected="true">🌌 은하</button>
+   <button role="tab" data-v="bubble" aria-selected="false">◉ 시장 지도</button>
+   <button role="tab" data-v="trend" aria-selected="false">🔥 급상승</button>
+  </nav>
+  <div class="src glass" id="src"><i class="dot" id="srcDot"></i><span id="srcTxt">연결 중…</span><button id="refresh" title="데이터 다시 받기">↻</button></div>
+ </div>
+ <div class="tick glass" id="tick" title="누르면 앱 정보"><b id="tkb">LIVE</b><span id="tk">Show HN 신규 출시 신호 수신 대기…</span><small>오늘 +<span id="lc">–</span></small></div>
+</header>
+
+<section class="view glass" id="v-bubble" role="tabpanel">
+ <div class="vh"><div><h2>시장 지도 · 분야별 버블차트</h2><p>가로 = 점유율 증감(최근 90일 vs 이전 90일) · 세로 = 6개월 출시 수(로그) · 크기 = 반응(포인트+댓글)</p></div>
+  <div class="legend">점유율 감소<i id="lgBar"></i>증가</div></div>
+ <div id="bubbleWrap"><canvas id="bubble"></canvas></div>
+</section>
+
+<section class="view glass" id="v-trend" role="tabpanel">
+ <div class="vh"><div><h2>지금 뜨는 앱 TOP 10</h2><p>최근 14일 Show HN · 트렌딩 점수 = 반응 ÷ 경과시간 · 누르면 은하에서 해당 별로 이동</p></div></div>
+ <div class="trend"><ol id="trendList"></ol></div>
+</section>
+
+<aside class="panel glass" id="panel" aria-live="polite"></aside>
+
+<div class="hint" id="hint">드래그 회전 · 휠/핀치 확대 · 별 위에 올리면 이름, 누르면 상세</div>
+<div class="glegend glass legend">점유율 감소<i id="lgBar2"></i>증가</div>
+
+<form class="search glass" id="sf" autocomplete="off">
+ <input id="q" placeholder="만들고 싶은 앱을 한두 문장으로 (예: 커플이 같이 쓰는 가계부)" enterkeyhint="search" aria-label="아이디어 입력">
+ <button id="go" disabled>★ 진단</button>
+</form>
+
+<div id="tip"></div><div id="toast"></div>
+
+<div id="loader"><div class="ld"><div class="orb"></div><h2>VIBE GALAXY</h2><p id="ldTxt">Show HN에서 최근 6개월 출시 앱을 불러오는 중…</p>
+ <div class="prog"><i id="ldBar"></i></div><div class="err" id="ldErr"></div><button class="btn pri" id="ldRetry">다시 시도</button></div></div>
+
+<script>
+"use strict";
+/* ════════════ 설정 ════════════ */
+const API="https://hn.algolia.com/api/v1/search_by_date";
+const DAY=86400,WIN_DAYS=30,NWIN=6,MINPTS=5,CACHE_KEY="vg-data-v2",TTL=6*3600e3,POLL_MS=60e3;
+
+/* ════════════ 분류 체계 ════════════ */
+const CATS=[
+{id:"ai",n:"AI·에이전트",k:"ai llm llms agent agents agentic subagent subagents chatbot chatgpt gpt claude gemini openai anthropic mcp prompt prompts rag inference embedding embeddings ollama vllm llama qwen mistral copilot model models finetune fine-tuning transformer genai assistant tokens"},
+{id:"dev",n:"개발자 도구",k:"cli tui api sdk framework library compiler git github terminal shell ssh debugger kubernetes docker devops code coding codebase developer developers ide vscode neovim vim rust golang python javascript typescript wasm webassembly lsp linter parser runtime deploy deployment ci testing test tests frontend backend react npm package postgres sqlite database orm http server serverless homelab proxy browser extension"},
+{id:"prod",n:"생산성·노트",k:"note notes notebook todo task tasks calendar productivity focus habit habits email inbox writing markdown bookmark bookmarks pdf document documents docs wiki knowledge journal planner timer pomodoro clipboard shortcut launcher workflow automation meeting meetings resume dictation"},
+{id:"fin",n:"핀테크·가계부",k:"budget budgeting expense expenses finance financial invoice invoicing stock stocks trading crypto bitcoin tax taxes money payment payments accounting investing investment bank banking wallet subscription subscriptions pricing salary price prices"},
+{id:"edu",n:"학습·교육",k:"learn learning course courses quiz quizzes flashcard flashcards tutor tutorial education educational student students study math vocabulary language languages teach teaching kids school homework explainer"},
+{id:"media",n:"이미지·영상·음악",k:"image images video videos photo photos music audio sound design art font fonts svg animation 3d drawing paint camera podcast synth daw midi editor generator wallpaper icons voice speech tts"},
+{id:"game",n:"게임·놀이",k:"game games gaming puzzle puzzles chess play multiplayer wordle arcade roguelike rpg sudoku crossword trivia toy fun simulator"},
+{id:"health",n:"건강·운동",k:"health fitness workout workouts exercise diet sleep meditation medical doctor running calorie calories nutrition mental therapy wellness gym food recipe recipes meal"},
+{id:"social",n:"커뮤니티·소셜",k:"social community chat forum dating friends network messaging messenger feed newsletter reddit twitter bluesky mastodon discord slack comments group groups news reader rss hn hacker"},
+{id:"biz",n:"커머스·마케팅",k:"ecommerce e-commerce shop shopify store marketing seo sales crm startup startups saas ads advertising customer customers landing leads b2b founders hiring jobs job recruiting"},
+{id:"travel",n:"여행·지도",k:"travel map maps trip trips flight flights hotel city cities location gps restaurant restaurants places geo weather transit train"},
+{id:"data",n:"데이터·분석",k:"data dataset datasets analytics dashboard sql visualization chart charts spreadsheet csv search scraper scraping monitoring metrics logs observability query"},
+{id:"sec",n:"보안·프라이버시",k:"security privacy encryption encrypted password passwords auth authentication vulnerability vpn secure secrets malware firewall private self-hosted webauthn"},
+{id:"hw",n:"하드웨어·OS",k:"linux hardware raspberry arduino emulator os kernel robot robotics drone esp32 firmware macos windows ios android iphone mac embedded fpga chip"},
+{id:"etc",n:"기타",k:""}
+];
+const ETC=CATS.length-1;
+CATS.forEach(c=>c.ks=new Set(c.k.split(" ").filter(Boolean)));
+
+/* 한국어 → 영어 검색어 사전 (Show HN 데이터가 영어이므로) */
+const KO={"가계부":"budget expense tracker finance","예산":"budget","지출":"expense spending","소비":"spending expense","저축":"savings","용돈":"allowance budget kids","월급":"salary","커플":"couple partner relationship","부부":"couple family","같이":"together","공유":"shared sharing","습관":"habit tracker","루틴":"routine habit","할일":"todo task","투두":"todo task","일정":"calendar schedule","메모":"note notes","노트":"notes","집중":"focus","타이머":"timer","운동":"workout fitness exercise","헬스":"gym workout","러닝":"running","다이어트":"diet calorie","칼로리":"calorie","식단":"meal diet nutrition","레시피":"recipe cooking","요리":"recipe cooking","수면":"sleep","명상":"meditation","여행":"travel trip","맛집":"restaurant food","지도":"map","데이트":"date couple","날씨":"weather","캠핑":"camping outdoor","영어":"english language","단어":"vocabulary words","퀴즈":"quiz","공부":"study learning","학습":"learning","암기":"flashcard memorize","시험":"exam test","아이":"kids children","어린이":"kids children","게임":"game","퍼즐":"puzzle","챗봇":"chatbot","에이전트":"agent","ai":"ai","인공지능":"ai","요약":"summarize summary","번역":"translate translation","자동화":"automation workflow","이미지":"image","사진":"photo","영상":"video","동영상":"video","음악":"music","그림":"drawing art","디자인":"design","밈":"meme","스티커":"sticker","썸네일":"thumbnail","이력서":"resume cv","포트폴리오":"portfolio","명함":"business card","주식":"stock trading","투자":"investing","코인":"crypto","세금":"tax","영수증":"receipt ocr","구독":"subscription","쇼핑":"shopping store","쇼핑몰":"ecommerce store","굿즈":"merch store","판매":"sell sales","마케팅":"marketing","채용":"hiring jobs","커뮤니티":"community forum","모임":"group meetup","친구":"friends social","채팅":"chat messaging","매칭":"matching","뉴스":"news","블로그":"blog","이메일":"email","문서":"document pdf","코드":"code","코딩":"coding","개발자":"developer","보안":"security","비밀번호":"password","개인정보":"privacy","데이터":"data","대시보드":"dashboard analytics","검색":"search","독서":"books reading","책":"books","반려":"pet","강아지":"dog pet","반려견":"dog pet","산책":"walk walking","고양이":"cat pet","음성":"voice speech","녹음":"recording audio transcription","회의":"meeting transcription","키보드":"keyboard","타로":"tarot","운세":"horoscope astrology","사주":"astrology fortune","mbti":"personality test","가족":"family","육아":"parenting baby","부동산":"real estate housing","배달":"delivery food","가짜":"fake parody","패러디":"parody","시뮬레이터":"simulator","음식":"food","리뷰":"review","예약":"booking reservation","알림":"notification reminder","위젯":"widget","일기":"journal diary","감정":"mood emotion","기념일":"anniversary","선물":"gift"};
+
+/* ════════════ 유틸 ════════════ */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:"";
+const hnUrl=id=>"https://news.ycombinator.com/item?id="+encodeURIComponent(id);
+const fmt=n=>Math.round(n).toLocaleString("ko-KR");
+const pct=g=>(g>=0?"+":"")+Math.round(g*100)+"%";
+function ago(ts){const s=Date.now()/1e3-ts;if(s<60)return"방금";if(s<3600)return Math.floor(s/60)+"분 전";if(s<86400)return Math.floor(s/3600)+"시간 전";return Math.floor(s/86400)+"일 전"}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let s=seed%2147483647||1;return()=>{s=(s*16807)%2147483647;return s/2147483647}}
+const tok=s=>(s||"").toLowerCase().match(/[a-z0-9][a-z0-9+#.-]*[a-z0-9+#]|[a-z0-9]/g)||[];
+const STOP=new Set("a an the and or for to of in on with by from at as is are was were be been it its this that i im ive my we our you your me us they them he she his her show hn app apps tool tools using use used built build made make makes new free open source simple easy fast better best one first via into out up just like can get what how why when which who all any more most also than then about over only own no not but so do does did have has had will would could should there their here these those vs etc http https www com let lets way don dont want need without every each".split(" "));
+const stem=w=>w.length>4&&w.endsWith("ies")?w.slice(0,-3)+"y":w.length>3&&w.endsWith("s")&&!w.endsWith("ss")?w.slice(0,-1):w;
+const terms=s=>tok(s).map(stem).filter(w=>!STOP.has(w)&&!/^\d+$/.test(w));
+const dp=new DOMParser();
+const htmlText=h=>h?(dp.parseFromString(h,"text/html").body.textContent||"").replace(/\s+/g," ").trim():"";
+
+function classify(title,text){const sc=new Array(ETC).fill(0),t=tok(title),b=tok((text||"").slice(0,600));
+ for(let i=0;i<ETC;i++){const ks=CATS[i].ks;for(const w of t)if(ks.has(w))sc[i]+=3;for(const w of b)if(ks.has(w))sc[i]+=1}
+ let bi=ETC,bv=1;for(let i=0;i<ETC;i++)if(sc[i]>bv){bv=sc[i];bi=i}return bi}
+
+/* 성장률 → 색 (모든 뷰 공통) : 감소 = 청록, 보합 = 보라, 증가 = 분홍·주황 */
+function gHue(g){const t=Math.max(-1,Math.min(1,g/.5));return t<0?270+t*80:270+t*110}
+const gCol=(g,l=66,a=1)=>`hsla(${gHue(g)%360},88%,${l}%,${a})`;
+["lgBar","lgBar2"].forEach(id=>$(id).style.background=`linear-gradient(90deg,${gCol(-.5)},${gCol(0)},${gCol(.5)})`);
+
+let toastT;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2200)}
+
+/* ════════════ 데이터 수집 (HN Algolia 공개 API, 키 불필요) ════════════ */
+async function api(params){const r=await fetch(API+"?"+new URLSearchParams(params));if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+const compact=h=>({id:h.objectID,title:(h.title||"").replace(/^show hn\s*[:–-]\s*/i,"").trim(),url:safeUrl(h.url),ts:h.created_at_i,p:h.points||0,cm:h.num_comments||0,tx:htmlText(h.story_text).slice(0,320)});
+
+async function loadApps(force,onProg){
+ if(!force){try{const c=JSON.parse(localStorage.getItem(CACHE_KEY));if(c&&Date.now()-c.t<TTL&&c.apps&&c.apps.length)return c}catch(e){}}
+ const now=Math.floor(Date.now()/1e3),seen=new Set(),apps=[];let done=0;
+ await Promise.all([...Array(NWIN)].map(async(_,i)=>{const hi=now-i*WIN_DAYS*DAY,lo=hi-WIN_DAYS*DAY;
+  const d=await api({tags:"show_hn",hitsPerPage:1000,attributesToHighlight:"none",attributesToRetrieve:"title,points,url,created_at_i,num_comments,story_text",numericFilters:`created_at_i>${lo},created_at_i<=${hi},points>=${MINPTS}`});
+  for(const h of d.hits)if(!seen.has(h.objectID)&&h.title){seen.add(h.objectID);apps.push(compact(h))}
+  onProg&&onProg(++done/NWIN)}));
+ const c={t:Date.now(),apps};try{localStorage.setItem(CACHE_KEY,JSON.stringify(c))}catch(e){}return c}
+
+/* ════════════ 모델: 분야 통계 · TF-IDF 색인 · 별 좌표 ════════════ */
+let APPS=[],STATS=[],IDX=null,fetchedAt=0,medCount=0,SNAP=null;
+const nowS=()=>SNAP&&!LIVE?SNAP.t/1e3:Date.now()/1e3;
+function build(apps){
+ const now=nowS(),mid=now-90*DAY;
+ APPS=apps.slice().sort((a,b)=>a.ts-b.ts);
+ STATS=CATS.map(()=>({rec:0,prev:0,n:0,react:0,apps:[]}));
+ let tr=0,tp=0;
+ for(const a of APPS){a.c=classify(a.title,a.tx);const s=STATS[a.c];s.n++;s.react+=a.p+a.cm;s.apps.push(a);if(a.ts>mid){s.rec++;tr++}else{s.prev++;tp++}}
+ STATS.forEach(s=>{s.g=tp&&tr?(s.rec/tr)/(Math.max(s.prev,1)/tp)-1:0;s.apps.sort((a,b)=>b.p-a.p)});
+ const ns=STATS.slice(0,ETC).map(s=>s.n).sort((a,b)=>a-b);medCount=ns[ns.length>>1];
+ STATS.forEach(s=>s.q=quad(s));
+ // TF-IDF 역색인
+ const df=new Map(),docs=APPS.map(a=>{const tf=new Map();for(const w of terms(a.title))tf.set(w,(tf.get(w)||0)+2);for(const w of terms(a.tx))tf.set(w,(tf.get(w)||0)+1);for(const w of tf.keys())df.set(w,(df.get(w)||0)+1);return tf});
+ const N=APPS.length,idf=new Map(),inv=new Map();for(const[w,d]of df)idf.set(w,Math.log((N+1)/(d+.5)));
+ docs.forEach((tf,i)=>{let n=0;const v=[];for(const[w,f]of tf){const x=(1+Math.log(f))*idf.get(w);v.push([w,x]);n+=x*x}n=Math.sqrt(n)||1;
+  for(const[w,x]of v){let l=inv.get(w);if(!l)inv.set(w,l=[]);l.push([i,x/n])}APPS[i].terms=v.sort((a,b)=>b[1]-a[1]).slice(0,8).map(z=>z[0])});
+ IDX={idf,inv};
+ layout()}
+function quad(s){const hi=s.n>=medCount;return s.g>=0?(hi?"선두":"급부상"):(hi?"포화":"틈새")}
+const QDESC={"선두":"출시 많고 점유율도 느는 중","포화":"출시 많지만 점유율 감소","급부상":"아직 적지만 빠르게 느는 중","틈새":"출시 적고 관심도 정체"};
+
+/* ── 3D 배치 ── */
+let stars=[];
+function layout(){
+ const K=ETC;CATS.forEach((c,i)=>{if(i===ETC){c.p=[0,0,0];return}const y=1-2*(i+.5)/K,r=Math.sqrt(1-y*y),th=i*2.39996;c.p=[Math.cos(th)*r*.95,y*.6,Math.sin(th)*r*.95]});
+ const maxN=Math.max(...STATS.slice(0,ETC).map(s=>s.n));
+ CATS.forEach((c,i)=>c.sd=i===ETC?.75:.07+.17*Math.sqrt(STATS[i].n/maxN));
+ stars=APPS.map(a=>mkStar(a))}
+function mkStar(a,born){const R=rng(hash(a.id)),g=()=>(R()+R()+R()-1.5)/1.5,c=CATS[a.c];
+ a.x=c.p[0]+g()*c.sd*1.3;a.y=c.p[1]+g()*c.sd*.75;a.z=c.p[2]+g()*c.sd*1.3;
+ a.sz=.7+Math.log10(a.p+1)*.75;a.born=born||-1e9;a.sx=a.sy=-99;a.vis=false;return a}
+
+/* ════════════ 은하 렌더러 ════════════ */
+const cv=$("galaxy"),ctx=cv.getContext("2d"),FAM=getComputedStyle(document.body).fontFamily;
+let W,H,DPR;function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);if(view==="bubble")drawBubble()}
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let yaw=.5,pitch=.32,zoom=.9,zoomT=1.25,auto=!reduce,foc=null,me=null,nb=[],hover=null,sel=null,view="galaxy";
+const D=3.2,BG=[];{const R=rng(7);for(let i=0;i<260;i++)BG.push([R(),R(),R()*1.2+.2,R()])}
+function proj(x,y,z){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const x1=x*cy+z*sy,z1=-x*sy+z*cy,y2=y*cp-z1*sp,z2=y*sp+z1*cp,k=Math.min(W,H)*.9*zoom,s=k/(D-z2);
+ return[W/2+x1*s,H*.5-y2*s,z2,s/k]}
+const ad=(a,b)=>((a-b+Math.PI*3)%(Math.PI*2))-Math.PI;
+function frame(now){
+ if(auto)yaw+=.0011;
+ if(foc){yaw+=ad(foc.y,yaw)*.06;pitch+=(foc.p-pitch)*.06}
+ zoom+=(zoomT-zoom)*.06;
+ ctx.globalCompositeOperation="source-over";ctx.fillStyle="#05060f";ctx.fillRect(0,0,W,H);
+ for(const b of BG){ctx.fillStyle=`rgba(200,210,255,${.12+.25*Math.abs(Math.sin(now/1600+b[3]*9))})`;ctx.fillRect(b[0]*W,b[1]*H,b[2],b[2])}
+ ctx.globalCompositeOperation="lighter";
+ const dim=view!=="galaxy";
+ for(let i=0;i<ETC;i++){const c=CATS[i],s=STATS[i];if(!s)continue;const q=proj(...c.p),rad=Math.min(W,H)*.55*q[3]*zoom*c.sd*1.6,gr=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],rad);
+  const a=(dim?.05:.1)+Math.max(0,s.g)*.08;gr.addColorStop(0,gCol(s.g,55,a));gr.addColorStop(1,gCol(s.g,55,0));ctx.fillStyle=gr;ctx.fillRect(q[0]-rad,q[1]-rad,rad*2,rad*2)}
+ const focusCat=sel&&sel.type==="cat"?sel.i:-1;
+ for(const a of stars){const q=proj(a.x,a.y,a.z);a.sx=q[0];a.sy=q[1];a.vis=q[2]>-1.6;
+  const age=now-a.born,fl=age<4000?1-age/4000:0,r=a.sz*q[3]*3.4*zoom+fl*6*q[3],g=STATS[a.c].g;
+  let al=Math.min(1,.35+q[3]*.4)*(dim?.45:1);if(focusCat>=0&&a.c!==focusCat)al*=.25;
+  ctx.fillStyle=fl>0?`rgba(255,246,200,${.5+fl*.5})`:a.c===ETC?`rgba(170,178,210,${al*.6})`:gCol(g,64+Math.min(20,a.p/40),al);
+  if(r<1.1)ctx.fillRect(q[0]-r,q[1]-r,r*2,r*2);else{ctx.beginPath();ctx.arc(q[0],q[1],r,0,7);ctx.fill()}
+  if(fl>0){ctx.strokeStyle=`rgba(255,216,107,${fl})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(q[0],q[1],r+(1-fl)*34*q[3]*zoom,0,7);ctx.stroke()}}
+ ctx.globalCompositeOperation="source-over";
+ // 선택·호버 강조
+ for(const t of[hover,sel&&sel.type==="app"?sel.a:null])if(t&&t.vis){ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(t.sx,t.sy,9,0,7);ctx.stroke()}
+ if(me){const m=proj(me.x,me.y,me.z);
+  ctx.strokeStyle="rgba(255,216,107,.55)";ctx.lineWidth=1;ctx.setLineDash([3,4]);
+  for(const s of nb){ctx.beginPath();ctx.moveTo(m[0],m[1]);ctx.lineTo(s.sx,s.sy);ctx.stroke()}ctx.setLineDash([]);
+  const pr=(now%1600)/1600;ctx.strokeStyle=`rgba(255,216,107,${1-pr})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(m[0],m[1],8+pr*28,0,7);ctx.stroke();
+  ctx.font="26px sans-serif";ctx.textAlign="center";ctx.fillStyle="#ffd86b";ctx.shadowColor="#ffd86b";ctx.shadowBlur=16;ctx.fillText("★",m[0],m[1]+9);ctx.shadowBlur=0}
+ // 분야 라벨
+ ctx.textAlign="center";
+ for(let i=0;i<ETC;i++){const c=CATS[i],s=STATS[i];if(!s)continue;const q=proj(...c.p),a=Math.max(.2,Math.min(1,(q[2]+1.1)/1.6))*(dim?.5:1);c.lx=q[0];c.ly=q[1]-14*zoom;
+  ctx.shadowColor="rgba(0,0,0,.95)";ctx.shadowBlur=6;ctx.font="700 12px "+FAM;ctx.fillStyle=`rgba(236,238,252,${a})`;ctx.fillText(c.n,c.lx,c.ly);
+  ctx.font="600 10px sans-serif";ctx.fillStyle=gCol(s.g,72,a);ctx.fillText(fmt(s.n)+"개 · "+pct(s.g),c.lx,c.ly+13);ctx.shadowBlur=0}
+ requestAnimationFrame(frame)}
+
+/* ── 포인터 ── */
+const ptr=new Map();let pd=0,moved=0,t0=0;
+cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;t0=performance.now();auto=false;foc=null;if(ptr.size===2){const v=[...ptr.values()];pd=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])}});
+cv.addEventListener("pointermove",e=>{const p=ptr.get(e.pointerId);
+ if(!p){if(e.pointerType==="mouse"&&view==="galaxy")hoverAt(e.clientX,e.clientY);return}
+ const dx=e.clientX-p[0],dy=e.clientY-p[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);hideTip();
+ if(ptr.size===1){yaw+=dx*.006;pitch=Math.max(-1.3,Math.min(1.3,pitch+dy*.006))}
+ else if(ptr.size===2){const v=[...ptr.values()],d=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);if(pd)zoomT=zoom=Math.max(.5,Math.min(4,zoom*d/pd));pd=d}});
+cv.addEventListener("pointerup",e=>{const was=ptr.size;ptr.delete(e.pointerId);if(was===1&&moved<8&&performance.now()-t0<450)tap(e.clientX,e.clientY)});
+cv.addEventListener("pointerleave",hideTip);
+cv.addEventListener("wheel",e=>{e.preventDefault();zoomT=Math.max(.5,Math.min(4,zoomT*(e.deltaY<0?1.12:.9)))},{passive:false});
+function nearest(x,y,max){let b=null,bd=max;for(const s of stars){if(!s.vis)continue;const d=Math.hypot(s.sx-x,s.sy-y);if(d<bd){bd=d;b=s}}return b}
+function hoverAt(x,y){const s=nearest(x,y,10);hover=s;const t=$("tip");
+ if(!s){hideTip();cv.style.cursor="";return}cv.style.cursor="pointer";
+ t.innerHTML=esc(s.title)+`<small>${esc(CATS[s.c].n)} · ▲${s.p} · ${ago(s.ts)}</small>`;t.style.display="block";
+ t.style.left=Math.min(x+14,W-290)+"px";t.style.top=(y+14)+"px"}
+function hideTip(){$("tip").style.display="none";hover=null}
+function tap(x,y){if(view!=="galaxy")return;const s=nearest(x,y,16);if(s){showApp(s);return}
+ for(let i=0;i<ETC;i++){const c=CATS[i];if(c.lx&&Math.abs(c.lx-x)<60&&Math.abs(c.ly+5-y)<16){showCat(i);return}}}
+function focusOn(p,z){auto=false;const fy=Math.atan2(-p.x,p.z),z1=-p.x*Math.sin(fy)+p.z*Math.cos(fy);foc={y:fy,p:Math.max(-1.2,Math.min(1.2,Math.atan2(p.y,z1)))};zoomT=z||1.8}
+
+/* ════════════ 패널 ════════════ */
+const panel=$("panel");
+function openPanel(h){document.body.classList.add("has-panel");setTimeout(()=>view==="bubble"&&drawBubble(),0);panel.innerHTML='<button class="x" aria-label="닫기">✕</button>'+h;panel.classList.add("on");panel.scrollTop=0;panel.querySelector(".x").onclick=closePanel}
+function closePanel(){panel.classList.remove("on");document.body.classList.remove("has-panel");sel=null;if(view==="bubble")setTimeout(drawBubble,0)}
+const catChip=i=>`<span class="chip"><i style="background:${i===ETC?"#aab":gCol(STATS[i].g)}"></i>${esc(CATS[i].n)}</span>`;
+const appLinks=a=>`<div class="btns">${a.url?`<a class="btn pri" href="${esc(a.url)}" target="_blank" rel="noopener">앱 열기 ↗</a>`:""}<a class="btn" href="${hnUrl(a.id)}" target="_blank" rel="noopener">HN 토론 ↗</a></div>`;
+function showApp(a,noFocus){sel={type:"app",a};if(!noFocus)focusOn(a,2.2);
+ let host="news.ycombinator.com";try{if(a.url)host=new URL(a.url).hostname.replace(/^www\./,"")}catch(e){}
+ openPanel(`<div class="kick">APP · ${esc(host)}</div><h3>${esc(a.title)}</h3><div style="margin-top:8px">${catChip(a.c)}</div>
+ <div class="stats"><div><b>▲ ${fmt(a.p)}</b><span>포인트</span></div><div><b>${fmt(a.cm)}</b><span>댓글</span></div><div><b style="font-size:13px">${ago(a.ts)}</b><span>${new Date(a.ts*1e3).toLocaleDateString("ko-KR")}</span></div></div>
+ ${a.tx?`<p class="desc">${esc(a.tx)}${a.tx.length>=320?"…":""}</p>`:""}${appLinks(a)}`)}
+function showCat(i){const s=STATS[i],c=CATS[i];sel={type:"cat",i};if(view==="galaxy")focusOn({x:c.p[0],y:c.p[1],z:c.p[2]},1.6);
+ openPanel(`<div class="kick">분야 · ${s.q}</div><h3>${esc(c.n)}</h3><div style="color:var(--sub);font-size:12px">${QDESC[s.q]}</div>
+ <div class="stats"><div><b>${fmt(s.n)}</b><span>6개월 출시</span></div><div><b style="color:${gCol(s.g,72)}">${pct(s.g)}</b><span>점유율 증감</span></div><div><b>${fmt(s.react)}</b><span>반응 합계</span></div></div>
+ <div class="stats"><div><b>${fmt(s.rec)}</b><span>최근 90일</span></div><div><b>${fmt(s.prev)}</b><span>이전 90일</span></div><div><b>${fmt(s.react/Math.max(1,s.n))}</b><span>앱당 반응</span></div></div>
+ <h4>반응 상위 앱</h4><div class="mini">${s.apps.slice(0,12).map((a,k)=>`<a href="#" data-k="${k}"><span>${esc(a.title)}</span><small>▲${a.p}</small></a>`).join("")}</div>`);
+ panel.querySelectorAll(".mini a").forEach(el=>el.onclick=e=>{e.preventDefault();setView("galaxy");showApp(s.apps[+el.dataset.k])})}
+
+/* ════════════ 중복 진단 ════════════ */
+function expand(q){const low=q.toLowerCase();let en=tok(low).filter(w=>/[a-z]/.test(w)).join(" "),hits=[];
+ for(const k in KO)if(low.includes(k)){en+=" "+KO[k];hits.push(k)}return{en,hits}}
+function search(q){const{en,hits}=expand(q),qt=terms(en),tf=new Map();for(const w of qt)tf.set(w,(tf.get(w)||0)+1);
+ const qv=[];let n=0;for(const[w,f]of tf){const i=IDX.idf.get(w);if(!i)continue;const x=(1+Math.log(f))*i;qv.push([w,x]);n+=x*x}n=Math.sqrt(n)||1;
+ const sc=new Map();for(const[w,x]of qv)for(const[d,y]of IDX.inv.get(w))sc.set(d,(sc.get(d)||0)+x/n*y);const qc=classify(en,"");if(qc!==ETC)for(const[d,s]of sc)if(APPS[d].c===qc)sc.set(d,Math.min(1,s*1.25));
+ const res=[...sc].map(([d,s])=>({a:APPS[d],s})).sort((a,b)=>b.s-a.s);
+ return{res,en,hits,known:qv.length,cat:qc}}
+function diagnose(q){
+ const r=search(q),top=r.res.slice(0,8),s1=top[0]?top[0].s:0,around=r.res.filter(x=>x.s>=.2).length;
+ let cat=r.cat;if(cat===ETC&&top.length){const cnt=new Array(CATS.length).fill(0);top.slice(0,5).forEach(x=>cnt[x.a.c]+=x.s);cat=cnt.indexOf(Math.max(...cnt))}
+ // ★ 위치: 상위 이웃의 가중 평균, 없으면 은하의 빈 곳
+ if(top.length&&s1>.08){let w=0,x=0,y=0,z=0;for(const t of top.slice(0,6)){const k=t.s*t.s;w+=k;x+=t.a.x*k;y+=t.a.y*k;z+=t.a.z*k}me={x:x/w,y:y/w+.04,z:z/w}}
+ else{const R=rng(hash(q));let best=-1,p;for(let i=0;i<250;i++){const c=[(R()*2-1)*1.1,(R()*2-1)*.6,(R()*2-1)*1.1];let m=9;for(let j=0;j<stars.length;j+=3){const s=stars[j],d=Math.hypot(s.x-c[0],s.y-c[1],s.z-c[2]);if(d<m)m=d}if(m>best){best=m;p=c}}me={x:p[0],y:p[1],z:p[2]}}
+ nb=top.slice(0,5).map(x=>x.a);
+ // 판정 (키워드 유사도 기준 초안값 — 임베딩 도입 시 기획서 기준 0.85/0.70으로 교체)
+ let v;if(s1>=.5&&around>=10)v={t:"이미 있음",d:"거의 같은 앱이 여러 개 있어요. 차별화가 꼭 필요해요.",ic:"⛔",c:"var(--bad)"};
+ else if(s1>=.2)v={t:"비슷한 앱 있음",d:"비슷하지만 다르게 만들 여지가 있어요.",ic:"⚠️",c:"var(--warn)"};
+ else v={t:"새로운 영역",d:"수집 범위 안에선 가까운 앱이 적어요. 선점 가능성은 있지만 수요 검증이 필요해요.",ic:"✨",c:"var(--good)"};
+ const S=STATS[cat];
+ // 경쟁 앱 공통 키워드
+ const kw=new Map();top.forEach(t=>t.a.terms.forEach(w=>kw.set(w,(kw.get(w)||0)+1)));
+ const qset=new Set(terms(r.en));const common=[...kw].filter(([w,c])=>c>=2&&!qset.has(w)).sort((a,b)=>b[1]-a[1]).slice(0,5).map(z=>z[0]);
+ const star=top.slice().sort((a,b)=>b.a.p-a.a.p)[0];
+ const alt=STATS.map((s,i)=>({s,i})).filter(z=>z.i!==ETC&&z.i!==cat&&z.s.g>0).sort((a,b)=>(a.s.n/(1+a.s.g))-(b.s.n/(1+b.s.g)))[0];
+ const sug=[];
+ if(common.length)sug.push(`가까운 앱들이 이미 <b>${common.map(esc).join(", ")}</b>를 내세우고 있어요. 이 요소만으로는 차별화가 어려우니, 대상(예: 한국어 사용자·특정 직군)이나 상황을 더 좁혀 보세요.`);
+ else sug.push(`가까운 앱의 공통 요소가 뚜렷하지 않아요. 핵심 기능 1개에 집중해 빠르게 수요부터 확인해 보세요.`);
+ if(star)sug.push(`가장 반응이 큰 <b>${esc(star.a.title)}</b>(▲${star.a.p}, 댓글 ${star.a.cm})의 HN 댓글에서 사용자가 아쉬워한 점을 찾아 그 빈틈을 공략해 보세요.`);
+ sug.push(S.q==="포화"||S.q==="선두"?`<b>${esc(CATS[cat].n)}</b> 영역은 6개월간 ${fmt(S.n)}개가 출시된 <b>${S.q}</b> 구간이에요. 기능 추가보다 경험(속도·디자인·자동 입력)으로 차별화하는 편이 유리해요.`:`<b>${esc(CATS[cat].n)}</b> 영역은 <b>${S.q}</b> 구간(${fmt(S.n)}개, 점유율 ${pct(S.g)})이라 경쟁이 비교적 덜해요. 초기 사용자 확보에 집중해 보세요.`);
+ if(alt)sug.push(`대안 영역: 같은 아이디어를 <b>${esc(CATS[alt.i].n)}</b>(${fmt(alt.s.n)}개, 점유율 ${pct(alt.s.g)})과 결합하면 덜 붐비면서 성장 중인 쪽으로 옮길 수 있어요.`);
+ return{q,v,top,s1,around,cat,S,sug,common,hits:r.hits,known:r.known}}
+
+function runDiag(){const q=$("q").value.trim();if(!q||!APPS.length)return;$("q").blur();
+ const d=diagnose(q);lastDiag=d;sel={type:"diag"};setView("galaxy");if(me)focusOn(me,1.7);
+ const kwNote=d.known?"":`<div class="note" style="margin-top:8px;border:0;padding:0;color:var(--warn)">입력에서 인식된 키워드가 없어요. 영어 단어를 섞거나(예: budget, habit) 더 구체적으로 적어 보세요.</div>`;
+ openPanel(`<div class="kick">★ 중복 진단 결과</div><h3>“${esc(d.q)}”</h3>${kwNote}
+ <div class="verdict" style="background:color-mix(in srgb,${d.v.c} 14%,transparent);border:1px solid color-mix(in srgb,${d.v.c} 40%,transparent)"><div class="ic" style="background:color-mix(in srgb,${d.v.c} 22%,transparent)">${d.v.ic}</div><div><b style="color:${d.v.c}">${d.v.t}</b><span>${d.v.d}</span></div></div>
+ <div class="stats"><div><b>${Math.round(d.s1*100)}%</b><span>최고 유사도</span></div><div><b>${fmt(d.around)}</b><span>유사 앱(20%↑)</span></div><div><b style="font-size:13px">${esc(CATS[d.cat].n)}</b><span>${d.S.q} · ${pct(d.S.g)}</span></div></div>
+ <h4>가장 가까운 앱</h4><div class="nb">${d.top.slice(0,6).map(t=>`<a href="${esc(t.a.url||hnUrl(t.a.id))}" target="_blank" rel="noopener"><div class="tt"><span>${esc(t.a.title)}</span><small>${Math.round(t.s*100)}% · ▲${t.a.p}</small></div><div class="simbar"><i style="width:${Math.min(100,t.s*100)}%"></i></div></a>`).join("")||'<div style="color:var(--sub)">가까운 앱을 찾지 못했어요.</div>'}</div>
+ <h4>개선 방향</h4><ol class="sugg">${d.sug.map(s=>`<li>${s}</li>`).join("")}</ol>
+ <div class="btns"><button class="btn pri" id="cpPrompt">📋 AI 코딩 도구용 프롬프트 복사</button><button class="btn" id="toBubble">◉ 시장 지도에서 보기</button></div>
+ <div class="note">Show HN 최근 6개월(▲${MINPTS}+) ${fmt(APPS.length)}개 앱 안에서의 키워드 유사도 결과예요. 개선 방향은 규칙 기반 제안이며, 특허·상표 침해 판단이 아니에요.</div>`);
+ $("cpPrompt").onclick=()=>copyPrompt(d);$("toBubble").onclick=()=>setView("bubble")}
+let lastDiag=null;
+function copyPrompt(d){const strip=s=>s.replace(/<[^>]+>/g,"");
+ const t=`다음 아이디어로 앱을 만들려고 해.\n\n아이디어: ${d.q}\n\n[시장 진단 · Vibe Galaxy]\n- 판정: ${d.v.t} (최고 유사도 ${Math.round(d.s1*100)}%, 유사 앱 ${d.around}개)\n- 분야: ${CATS[d.cat].n} — ${d.S.q} 구간, 6개월 출시 ${d.S.n}개, 점유율 ${pct(d.S.g)}\n\n[가장 가까운 기존 앱]\n${d.top.slice(0,5).map((t,i)=>`${i+1}. ${t.a.title} — ${t.a.url||hnUrl(t.a.id)}`).join("\n")}\n\n[차별화 방향]\n${d.sug.map((s,i)=>`${i+1}. ${strip(s)}`).join("\n")}\n\n위 기존 앱과 겹치지 않도록 차별화 포인트를 핵심 기능으로 삼아, MVP 기능 목록과 화면 구성을 먼저 제안한 뒤 구현해 줘.`;
+ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("프롬프트를 복사했어요"),()=>{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast("프롬프트를 복사했어요")})}
+
+/* ════════════ 버블차트 ════════════ */
+const bc=$("bubble"),bx=bc.getContext("2d");let bHits=[],bHover=-1;
+function drawBubble(){const r=$("bubbleWrap").getBoundingClientRect();if(!r.width)return;const w=r.width,h=r.height;
+ bc.width=w*DPR;bc.height=h*DPR;bx.setTransform(DPR,0,0,DPR,0,0);bx.clearRect(0,0,w,h);
+ const P={l:54,r:20,t:16,b:38},cs=STATS.map((s,i)=>({s,i})).filter(z=>z.i!==ETC&&z.s.n>0);
+ const gs=cs.map(z=>z.s.g),xmin=Math.min(-.25,Math.min(...gs)-.08),xmax=Math.max(.25,Math.max(...gs)+.08);
+ const ns=cs.map(z=>z.s.n),ymin=Math.log10(Math.max(5,Math.min(...ns)*.6)),ymax=Math.log10(Math.max(...ns)*1.5);
+ const X=g=>P.l+(g-xmin)/(xmax-xmin)*(w-P.l-P.r),Y=n=>h-P.b-(Math.log10(n)-ymin)/(ymax-ymin)*(h-P.t-P.b);
+ const maxR=Math.max(...cs.map(z=>z.s.react)),R=v=>8+Math.sqrt(v/maxR)*Math.min(46,w/16);
+ // 4분면
+ const x0=X(0),y0=Y(medCount);
+ bx.fillStyle="rgba(255,255,255,.018)";bx.fillRect(x0,P.t,w-P.r-x0,y0-P.t);
+ bx.strokeStyle="rgba(160,175,255,.28)";bx.setLineDash([4,5]);bx.beginPath();bx.moveTo(x0,P.t);bx.lineTo(x0,h-P.b);bx.moveTo(P.l,y0);bx.lineTo(w-P.r,y0);bx.stroke();bx.setLineDash([]);
+ bx.font="700 13px "+getComputedStyle(document.body).fontFamily;bx.fillStyle="rgba(236,238,252,.22)";
+ bx.textAlign="right";bx.fillText("선두",w-P.r-8,P.t+18);bx.fillText("급부상",w-P.r-8,h-P.b-10);
+ bx.textAlign="left";bx.fillText("포화",P.l+8,P.t+18);bx.fillText("틈새",P.l+8,h-P.b-10);
+ // 축
+ bx.font="10px sans-serif";bx.fillStyle="rgba(142,149,187,.9)";bx.strokeStyle="rgba(160,175,255,.08)";
+ for(const n of[10,20,50,100,200,500,1000,2000,5000]){const l=Math.log10(n);if(l<ymin||l>ymax)continue;const y=Y(n);bx.beginPath();bx.moveTo(P.l,y);bx.lineTo(w-P.r,y);bx.stroke();bx.textAlign="right";bx.fillText(fmt(n),P.l-8,y+3)}
+ const step=(xmax-xmin)>1?.25:.1;for(let g=Math.ceil(xmin/step)*step;g<=xmax;g+=step){const x=X(g);bx.textAlign="center";bx.fillText(pct(g),x,h-P.b+16)}
+ bx.fillText("← 점유율 감소 · 증가 →",(P.l+w-P.r)/2,h-6);
+ bx.save();bx.translate(12,(P.t+h-P.b)/2);bx.rotate(-Math.PI/2);bx.textAlign="center";bx.fillText("6개월 출시 수 (로그)",0,0);bx.restore();
+ // 버블
+ bHits=[];const fam=getComputedStyle(document.body).fontFamily;
+ cs.sort((a,b)=>b.s.react-a.s.react).forEach(({s,i})=>{const x=X(s.g),y=Y(s.n),rr=R(s.react),on=bHover===i||(sel&&sel.type==="cat"&&sel.i===i)||(lastDiag&&lastDiag.cat===i);
+  const gr=bx.createRadialGradient(x-rr*.3,y-rr*.3,0,x,y,rr);gr.addColorStop(0,gCol(s.g,70,on?.75:.55));gr.addColorStop(1,gCol(s.g,50,on?.35:.18));
+  bx.fillStyle=gr;bx.beginPath();bx.arc(x,y,rr,0,7);bx.fill();bx.lineWidth=on?2:1;bx.strokeStyle=gCol(s.g,72,on?1:.7);bx.stroke();
+  bx.textAlign="center";bx.font="700 12px "+fam;bx.fillStyle="#eceefc";bx.fillText(CATS[i].n,x,y-2);
+  bx.font="600 10px "+fam;bx.fillStyle="rgba(236,238,252,.75)";bx.fillText(fmt(s.n)+" · "+pct(s.g),x,y+12);
+  bHits.push({i,x,y,r:Math.max(rr,22)})});
+ if(lastDiag){const s=STATS[lastDiag.cat];if(lastDiag.cat!==ETC){const x=X(s.g),y=Y(s.n)-R(s.react)-12;bx.font="22px sans-serif";bx.textAlign="center";bx.fillStyle="#ffd86b";bx.shadowColor="#ffd86b";bx.shadowBlur=12;bx.fillText("★",x,y);bx.shadowBlur=0;bx.font="700 11px "+fam;bx.fillText("내 아이디어",x,y-18)}}
+ bHits.reverse()}
+const bHit=e=>{const r=bc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;for(const b of bHits)if(Math.hypot(b.x-x,b.y-y)<b.r)return b.i;return -1};
+bc.addEventListener("pointermove",e=>{const i=bHit(e);bc.style.cursor=i>=0?"pointer":"";if(i!==bHover){bHover=i;drawBubble()}});
+bc.addEventListener("click",e=>{const i=bHit(e);if(i>=0){showCat(i);drawBubble()}});
+
+/* ════════════ 급상승 ════════════ */
+function trending(){const now=nowS();return APPS.filter(a=>now-a.ts<14*DAY).map(a=>({a,sc:(a.p+a.cm*.5)/Math.pow((now-a.ts)/3600+2,.8)})).sort((x,y)=>y.sc-x.sc).slice(0,10)}
+function renderTrend(){const L=trending(),mx=L[0]?L[0].sc:1;
+ $("trendList").innerHTML=L.map((t,k)=>`<li data-k="${k}"><div class="rk">${k+1}</div><div style="min-width:0"><div class="t">${esc(t.a.title)}</div><div class="m">${catChip(t.a.c)}<span>▲${t.a.p} · 댓글 ${t.a.cm} · ${ago(t.a.ts)}</span></div></div><div class="sc"><b>${Math.round(t.sc/mx*100)}</b>점</div></li>`).join("")||"<li>최근 14일 데이터가 없어요.</li>";
+ $("trendList").querySelectorAll("li[data-k]").forEach(li=>li.onclick=()=>{setView("galaxy");showApp(L[+li.dataset.k].a)})}
+
+/* ════════════ 뷰 전환 ════════════ */
+function setView(v){view=v;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
+ $("v-bubble").classList.toggle("on",v==="bubble");$("v-trend").classList.toggle("on",v==="trend");
+ $("hint").style.display=v==="galaxy"?"":"none";hideTip();
+ if(v!=="galaxy"&&sel&&sel.type==="app")closePanel();
+ if(v==="bubble")requestAnimationFrame(drawBubble);if(v==="trend")renderTrend()}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
+
+/* ════════════ 라이브 속보 (60초마다 신규 Show HN 폴링) ════════════ */
+let liveQ=[],liveI=0,lastTs=0,today=0,tickApp=null;
+function tick(a,fresh){const tk=$("tk");tickApp=a;tk.classList.remove("in");void tk.offsetWidth;
+ tk.innerHTML=`<em style="color:${a.c===ETC?"#aab":gCol(STATS[a.c].g,72)}">${esc(CATS[a.c].n)}</em> · ${esc(a.title)} <span style="color:var(--sub)">${fresh?"방금 출시":ago(a.ts)}</span>`;tk.classList.add("in")}
+async function poll(first){try{
+  const p={tags:"show_hn",hitsPerPage:first?30:50,attributesToHighlight:"none",attributesToRetrieve:"title,points,url,created_at_i,num_comments,story_text"};
+  if(!first)p.numericFilters="created_at_i>"+lastTs;
+  const d=await api(p),hs=d.hits.filter(h=>h.title).map(compact).reverse();
+  const t0=new Date();t0.setHours(0,0,0,0);const td=await api({tags:"show_hn",hitsPerPage:0,numericFilters:"created_at_i>="+Math.floor(t0/1e3)});today=td.nbHits;$("lc").textContent=fmt(today);
+  for(const a of hs){if(a.ts<=lastTs)continue;lastTs=Math.max(lastTs,a.ts);a.c=classify(a.title,a.tx);
+   if(first){liveQ.push(a);continue}
+   const known=APPS.find(x=>x.id===a.id);if(known)continue;
+   mkStar(a,performance.now());stars.push(a);liveQ.push(a);tick(a,true);$("tkb").classList.add("live");setTimeout(()=>$("tkb").classList.remove("live"),5000)}
+  liveQ=liveQ.slice(-40);setLive(true);return true}catch(e){setLive(false);return false}}
+let LIVE=false,pollTimer=0;
+function setLive(ok){LIVE=ok;$("srcDot").classList.toggle("off",!ok&&!SNAP);updateSrc()}
+function updateSrc(){$("srcTxt").innerHTML=!APPS.length?(LIVE?"Show HN 연결됨 · 수집 중…":"불러오는 중…"):LIVE?`<span class="long">Show HN 실데이터 · </span>${fmt(APPS.length)}개 앱 · ${ago(fetchedAt/1e3)} 수집`:SNAP?`<span class="long">Show HN 스냅샷 · </span>${fmt(APPS.length)}개 앱 · ${new Date(SNAP.t).toLocaleDateString("ko-KR")} 기준`:"라이브 연결 끊김 · 재시도 중"}
+setInterval(()=>{if(!liveQ.length||!STATS.length)return;liveI=(liveI+1)%liveQ.length;tick(liveQ[liveQ.length-1-liveI])},6000);
+$("tick").onclick=()=>{if(tickApp){setView("galaxy");const s=stars.find(x=>x.id===tickApp.id);if(s)showApp(s);else window.open(tickApp.url||hnUrl(tickApp.id),"_blank","noopener")}};
+
+/* ════════════ 시작 ════════════
+ 1) 함께 배포된 스냅샷(vg-snapshot.json)이 있으면 먼저 읽음 (GitHub Actions가 주기적으로 생성)
+ 2) HN API에 닿으면 라이브 모드: 신규 출시 폴링, 스냅샷이 36시간 넘게 묵었으면 API로 새로 수집
+ 3) API가 막힌 곳(Claude 아티팩트 등)에서는 스냅샷만으로 동작 */
+const prog=p=>{$("ldBar").style.width=Math.round(p*100)+"%";$("ldTxt").textContent=`Show HN 최근 6개월 출시 앱 수집 중… ${Math.round(p*100)}%`};
+async function boot(force){const L=$("loader");L.classList.remove("hide");$("ldErr").style.display="none";$("ldRetry").style.display="none";$("ldBar").style.width="4%";
+ try{if(SNAP===null){try{const r=await fetch("vg-snapshot.json",{cache:"no-cache"});SNAP=r.ok?await r.json():false}catch(e){SNAP=false}}
+  if(!lastTs)await poll(true);
+  let c;
+  if(!force&&SNAP&&(!LIVE||Date.now()-SNAP.t<36*3600e3))c=SNAP;
+  else{try{c=await loadApps(force,prog)}catch(e){if(SNAP)c=SNAP;else throw e}}
+  fetchedAt=c.t;build(c.apps);$("go").disabled=false;
+  if(LIVE){$("refresh").hidden=false;if(!pollTimer){if(liveQ.length)tick(liveQ[liveQ.length-1]);pollTimer=setInterval(()=>poll(false),POLL_MS)}}
+  else if(SNAP){$("refresh").hidden=true;$("tkb").textContent="최근";$("lc").parentNode.textContent=new Date(SNAP.t).toLocaleDateString("ko-KR")+" +"+fmt(SNAP.today);liveQ=SNAP.live.map(a=>(a.c=classify(a.title,a.tx),a));if(liveQ.length)tick(liveQ[liveQ.length-1])}
+  updateSrc();if(view==="bubble")drawBubble();if(view==="trend")renderTrend();
+  setTimeout(()=>L.classList.add("hide"),250)}
+ catch(e){$("ldErr").textContent="데이터를 불러오지 못했어요 ("+e.message+"). 네트워크를 확인해 주세요.";$("ldErr").style.display="block";$("ldRetry").style.display="inline-flex";setLive(false)}}
+$("ldRetry").onclick=()=>boot(true);
+$("refresh").onclick=()=>boot(true);
+$("sf").addEventListener("submit",e=>{e.preventDefault();runDiag()});
+addEventListener("keydown",e=>{if(e.key==="Escape")closePanel();if(e.key==="/"&&document.activeElement!==$("q")){e.preventDefault();$("q").focus()}});
+addEventListener("resize",resize);resize();
+requestAnimationFrame(frame);
+boot(false);
+</script>
+</body>
+</html>
