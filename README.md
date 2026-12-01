@@ -2,8 +2,8 @@
 
 만들기 전에 물어보는 앱 시장 지도 · *Check the market before you build.*
 
-- 한국어: https://sangeun-jo.github.io/vibe-galaxy-site/
-- English: https://sangeun-jo.github.io/vibe-galaxy-site/en/
+- 한국어: https://agentcrew.kr/galaxy/
+- English: https://agentcrew.kr/galaxy/en/
 
 Show HN에 최근 6개월간 출시된 앱을 은하·버블차트·급상승 목록으로 보여 주고, 아이디어를 입력하면 비슷한 앱이 있는지 진단합니다.
 Browse the last 6 months of Show HN launches as a galaxy, a market map and a trending list, and check whether your app idea already exists.
